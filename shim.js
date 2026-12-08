@@ -1,4 +1,3 @@
-// \u0628\u064a\u062e\u0644\u064a \u0627\u0644\u0635\u0641\u062d\u0629 \u062a\u0643\u0644\u0645 Apps Script \u0628\u0627\u0644\u0640 fetch \u0628\u062f\u0644 google.script.run\u060c \u0648\u064a\u062d\u0641\u0638 \u0622\u062e\u0631 \u0628\u064a\u0627\u0646\u0627\u062a \u0644\u0644\u0634\u063a\u0644 \u0645\u0646 \u063a\u064a\u0631 \u0646\u062a
 (function () {
   const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   const API = LS.get('apiUrl');
@@ -14,8 +13,9 @@
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 25000);
     try {
       const r = await fetch(API, { method: 'POST', body: JSON.stringify({ fn: n, args: a }), redirect: 'follow', signal: ac.signal });
-      return await r.json();
-    } catch (e) { throw new TypeError('Failed to fetch'); } finally { clearTimeout(t); }
+      const tx = await r.text();
+      try { return JSON.parse(tx); } catch (e2) { window.__dbg = 'HTTP ' + r.status + ' not-json: ' + tx.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 160); throw new TypeError('x'); }
+    } catch (e) { if (!window.__dbg || e.name !== 'TypeError' || e.message !== 'x') window.__dbg = 'fetch error: ' + (e && e.name) + ' ' + (e && e.message); throw new TypeError('Failed to fetch'); } finally { clearTimeout(t); }
   }
   async function run(n, a) {
     const key = n === 'login' ? 'login:' + await sha(a[0]) : CACHEABLE.includes(n) ? n + ':' + await sha(a[0]) : '';
@@ -24,7 +24,7 @@
     catch (e) {
       const m = readMap();
       if (key && m[key] !== undefined) return m[key];
-      throw new Error(n === 'login' ? '\u0645\u0641\u064a\u0634 \u0646\u062a\u060c \u0648\u0623\u0648\u0644 \u062f\u062e\u0648\u0644 \u0639\u0644\u0649 \u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646 \u062f\u0647 \u0644\u0627\u0632\u0645 \u064a\u0643\u0648\u0646 \u0628\u0646\u062a' : 'Failed to fetch - \u0645\u0641\u064a\u0634 \u0646\u062a');
+      throw new Error('[' + (window.__dbg || 'offline') + '] ' + (n === 'login' ? '\u0645\u0641\u064a\u0634 \u0646\u062a\u060c \u0648\u0623\u0648\u0644 \u062f\u062e\u0648\u0644 \u0639\u0644\u0649 \u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646 \u062f\u0647 \u0644\u0627\u0632\u0645 \u064a\u0643\u0648\u0646 \u0628\u0646\u062a' : 'Failed to fetch - \u0645\u0641\u064a\u0634 \u0646\u062a'));
     }
     if (!res.ok) throw new Error(res.m);
     if (key) putCache(key, res.r);
