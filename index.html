@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f6b5c"><script src="shim.js"></script>
 <meta charset="utf-8">
 <style>
   body{font-family:Tahoma,Arial,sans-serif;margin:0 auto;max-width:640px;padding:12px;background:#f4f5f7;color:#1d2430}
@@ -52,6 +51,24 @@
   #change{font-size:20px;font-weight:bold;margin:6px 0}
   .qtyb{padding:4px 12px;font-size:18px}
   .held{background:#fff3cd;border-radius:8px;padding:8px;margin:6px 0;display:flex;justify-content:space-between;gap:8px;align-items:center}
+  #head{position:sticky;top:0;z-index:20;background:#0f6b5c;color:#fff;border-radius:12px;padding:6px 10px;margin-bottom:8px}
+  #head h3{flex:1;margin:0;font-size:16px}
+  #head svg{width:44px;height:44px}
+  #head button{background:#ffffff26;font-size:20px;padding:6px 12px;margin:0}
+  #menuOv{position:fixed;inset:0;background:#0007;z-index:40}
+  nav{position:fixed;top:0;right:0;bottom:0;width:250px;max-width:80%;background:#fff;z-index:50;padding:12px;overflow:auto;display:flex;flex-direction:column;gap:4px;box-shadow:-6px 0 20px #0004;transform:translateX(105%);transition:transform .2s}
+  nav.open{transform:none}
+  nav button{width:100%;text-align:right;margin:0;padding:12px;background:#eef3f2;color:#14332e}
+  nav button#outBtn{background:#b3261e;color:#fff;margin-top:12px}
+  #homeTab{background:transparent;padding:0}
+  .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media (min-width:600px){.tiles{grid-template-columns:repeat(3,1fr)}}
+  @media (min-width:900px){.tiles{grid-template-columns:repeat(4,1fr)}}
+  .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:110px;border-radius:16px;font-size:18px;font-weight:bold;margin:0;padding:12px;box-shadow:0 3px 8px #0002;color:#fff}
+  .tile i{font-style:normal;font-size:38px;line-height:1}
+  .tile.big{grid-column:span 2;min-height:130px;font-size:24px}
+  .tg{background:#146c5f}.tb{background:#1565d8}.to{background:#e08a00}.tr{background:#c62828}.tp{background:#7b2fbe}.tt{background:#0aa6c9}.tk{background:#455a64}
+  #homeHint{text-align:center;color:#667;font-size:13px;margin:10px 0}
 </style>
 </head>
 <body>
@@ -74,8 +91,9 @@
 </section>
 
 <div id="app" hidden>
-  <div id="head"><span id="mark"></span><h3 id="who"></h3></div>
-  <nav>
+  <div id="head"><button id="menuBtn" aria-label="menu">&#9776;</button><span id="mark"></span><h3 id="who"></h3><button id="homeBtn" data-tab="homeTab" aria-label="home">&#127968;</button></div>
+  <div id="menuOv" hidden></div>
+  <nav id="mainNav">
     <button data-tab="sellTab">&#1576;&#1610;&#1593;</button>
     <button data-tab="stockTab">&#1575;&#1604;&#1605;&#1582;&#1586;&#1608;&#1606;</button>
     <button data-tab="retTab">&#1605;&#1585;&#1578;&#1580;&#1593;</button>
@@ -107,7 +125,30 @@
     <div id="scanDbg" hidden style="font-size:13px;direction:ltr;word-break:break-all;background:#eef1f4;padding:6px;border-radius:6px"></div>
   </div>
 
-  <section id="sellTab" class="tab card">
+  <section id="homeTab" class="tab">
+    <div class="tiles">
+      <button class="tile big tg" data-tab="sellTab"><i>&#128722;</i>&#1576;&#1610;&#1593;</button>
+      <button class="tile big to" data-tab="servTab"><i>&#128241;</i>&#1582;&#1583;&#1605;&#1575;&#1578;</button>
+      <button class="tile tb" data-tab="stockTab"><i>&#128230;</i>&#1575;&#1604;&#1605;&#1582;&#1586;&#1608;&#1606;</button>
+      <button class="tile tr" data-tab="retTab"><i>&#8617;</i>&#1605;&#1585;&#1578;&#1580;&#1593;</button>
+      <button class="tile tk" data-tab="recTab"><i>&#128203;</i>&#1570;&#1582;&#1585; &#1575;&#1604;&#1593;&#1605;&#1604;&#1610;&#1575;&#1578;</button>
+      <button class="tile tp" data-tab="debtTab"><i>&#128210;</i>&#1575;&#1604;&#1583;&#1610;&#1608;&#1606;</button>
+      <button class="tile tr" data-tab="expTab"><i>&#128184;</i>&#1605;&#1589;&#1575;&#1585;&#1610;&#1601;</button>
+      <button class="tile tg" data-tab="walTab"><i>&#128179;</i>&#1575;&#1604;&#1605;&#1581;&#1575;&#1601;&#1592;</button>
+      <button class="tile tt" data-tab="delTab"><i>&#128757;</i>&#1575;&#1604;&#1605;&#1606;&#1575;&#1583;&#1610;&#1576;</button>
+      <button class="tile to" data-tab="lowTab"><i>&#9888;</i>&#1575;&#1604;&#1606;&#1608;&#1575;&#1602;&#1589;</button>
+      <button class="tile tb" data-tab="closeTab"><i>&#9989;</i>&#1578;&#1602;&#1601;&#1610;&#1604; &#1575;&#1604;&#1610;&#1608;&#1605;</button>
+      <button class="tile tg own" data-tab="repTab"><i>&#128200;</i>&#1575;&#1604;&#1605;&#1578;&#1575;&#1576;&#1593;&#1577;</button>
+      <button class="tile tb own" data-tab="addTab"><i>&#10133;</i>&#1573;&#1583;&#1582;&#1575;&#1604; &#1576;&#1590;&#1575;&#1593;&#1577;</button>
+      <button class="tile tt own" data-tab="cntTab"><i>&#128290;</i>&#1580;&#1585;&#1583;</button>
+      <button class="tile tp own" data-tab="supTab"><i>&#128666;</i>&#1575;&#1604;&#1605;&#1608;&#1585;&#1583;&#1610;&#1606;</button>
+      <button class="tile to own" data-tab="statTab"><i>&#128202;</i>&#1575;&#1604;&#1578;&#1581;&#1604;&#1610;&#1604;</button>
+      <button class="tile tk own" data-tab="workTab"><i>&#128101;</i>&#1575;&#1604;&#1593;&#1605;&#1575;&#1604;</button>
+    </div>
+    <div id="homeHint">&#1575;&#1605;&#1587;&#1581; &#1571;&#1610; &#1576;&#1575;&#1585;&#1603;&#1608;&#1583; &#1605;&#1606; &#1607;&#1606;&#1575; &#1608;&#1607;&#1610;&#1601;&#1578;&#1581; &#1575;&#1604;&#1576;&#1610;&#1593; &#1604;&#1608;&#1581;&#1583;&#1607;</div>
+  </section>
+
+  <section id="sellTab" class="tab card" hidden>
     <div class="pos">
       <div class="posMain">
         <label class="check"><input id="instant" type="checkbox"> &#9889; &#1576;&#1610;&#1593; &#1601;&#1608;&#1585;&#1610;: &#1603;&#1604; &#1605;&#1587;&#1581;&#1577; &#1576;&#1578;&#1578;&#1576;&#1575;&#1593; &#1604;&#1608;&#1581;&#1583;&#1607;&#1575; &#1603;&#1575;&#1588;</label>
@@ -247,7 +288,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
 <script>
-let ex = { items: {}, phones: {} }, bill = '', busy = false, lastReq = {}, shop = '', pass = '', role = '', products = [], cart = {}, tab = 'sellTab';
+let ex = { items: {}, phones: {} }, bill = '', busy = false, lastReq = {}, shop = '', pass = '', role = '', products = [], cart = {}, tab = 'homeTab';
 const $ = id => document.getElementById(id);
 
 const mark = $('logo').innerHTML.replace(/id="(bg|au)"/g, 'id="$12"').replace(/#(bg|au)\)/g, '#$12)');
@@ -273,10 +314,10 @@ function call(name, args, done, btn) {
 $('loginBtn').onclick = () => {
   const p = $('pass').value;
   call('login', [p], r => {
-    pass = p; role = r.role; shop = r.shop; $('who').textContent = shop + ' - ' + r.name; products = r.products; $('pass').value = ''; queue.filter(q => q.name === 'sale2').forEach(q => q.args[0].forEach(i => { const x = products.find(y => y.code === i.code); if (x) x.qty -= i.qty; }));
+    pass = p; role = r.role; shop = r.shop; $('who').textContent = shop + ' - ' + r.name; products = r.products; $('pass').value = '';
     $('loginBox').hidden = true; $('app').hidden = false;
     document.querySelectorAll('.own').forEach(b => { b.hidden = role !== 'owner'; b.disabled = role !== 'owner'; }); $('wOp').value = 'send';
-    draw(); call('extras', [pass], setEx); call('chargeMenu', [pass], m => { chargeMenu = Array.isArray(m) ? m : []; }); call('serviceConfig', [pass], c => { svCfg = Array.isArray(c) ? c : []; });
+    draw(); show('homeTab'); call('extras', [pass], setEx); call('chargeMenu', [pass], m => { chargeMenu = Array.isArray(m) ? m : []; }); call('serviceConfig', [pass], c => { svCfg = Array.isArray(c) ? c : []; });
   }, $('loginBtn'));
 };
 // \u0627\u0644\u062e\u0631\u0648\u062c \u0628\u064a\u0645\u0633\u062d \u0643\u0644 \u062d\u0627\u062c\u0629 \u0645\u0646 \u0627\u0644\u0634\u0627\u0634\u0629
@@ -284,14 +325,21 @@ $('outBtn').onclick = resetAll;
 function resetAll() {
   pass = ''; role = ''; products = []; cart = {};
   ['report', 'debts', 'workers', 'receipt', 'who', 'undo', 'low', 'stats', 'supList', 'closeRes', 'balances', 'delList', 'recInv', 'recExp', 'cntList', 'cntRes', 'plList'].forEach(i => $(i).textContent = '');
-  $('printBtn').hidden = true; $('customer').value = ''; $('credit').checked = false; ex = { items: {}, phones: {} }; bill = ''; $('waBox').hidden = true; ['disc', 'waPhone', 'search', 'cOpen', 'cCount', 'sNote', 'sPrice', 'sCost', 'sCust', 'dbName', 'dbAmt'].forEach(i => $(i).value = ''); clearForm(); svReset(); show('sellTab'); draw();
+  $('printBtn').hidden = true; $('customer').value = ''; $('credit').checked = false; ex = { items: {}, phones: {} }; bill = ''; $('waBox').hidden = true; ['disc', 'waPhone', 'search', 'cOpen', 'cCount', 'sNote', 'sPrice', 'sCost', 'sCust', 'dbName', 'dbAmt'].forEach(i => $(i).value = ''); clearForm(); svReset(); show('homeTab'); draw();
   $('app').hidden = true; $('loginBox').hidden = false;
 }
 
 function show(id) {
   tab = id;
   document.querySelectorAll('.tab').forEach(s => s.hidden = s.id !== id);
+  $('scan').hidden = !['sellTab', 'addTab', 'cntTab'].includes(id);
+  $('homeBtn').hidden = id === 'homeTab';
+  closeMenu();
+  window.scrollTo(0, 0);
 }
+function closeMenu() { $('mainNav').classList.remove('open'); $('menuOv').hidden = true; }
+$('menuBtn').onclick = () => { const o = $('mainNav').classList.toggle('open'); $('menuOv').hidden = !o; };
+$('menuOv').onclick = closeMenu;
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
   show(b.dataset.tab);
   $('scan').hidden = !['sellTab', 'addTab', 'cntTab'].includes(tab);
@@ -767,6 +815,7 @@ document.addEventListener('keydown', e => {
   if (dbgOn) { const d = $('scanDbg'); d.textContent = (d.textContent + ' [' + e.key + ']').slice(-300); }
   const t = e.target, typing = t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' ||
     (t.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'file'].includes(t.type));
+  if (!typing && !$('app').hidden && tab === 'homeTab' && e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) { show('sellTab'); setTimeout(focusScan, 50); }
   if (typing || $('app').hidden || !['sellTab', 'addTab', 'cntTab'].includes(tab)) return;
   const now = Date.now();
   if (now - scanLast > 150) scanBuf = '';
