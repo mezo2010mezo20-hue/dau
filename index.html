@@ -1,9 +1,8 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
-  <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f6b5c"><script src="shim.js"></script>
-  <script>addEventListener('load',function(){var c=window.call;window.call=function(n,a,d,b){if(n==='login'){var d0=d;d=function(r){d0(r);try{queue.filter(function(q){return q.name==='sale2'}).forEach(function(q){q.args[0].forEach(function(i){var x=products.find(function(y){return y.code===i.code});if(x)x.qty-=i.qty})});draw()}catch(e){}}}return c(n,a,d,b)}})</script>
 <meta charset="utf-8">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f6b5c"><script src="shim.js"></script>
 <style>
   body{font-family:Tahoma,Arial,sans-serif;margin:0 auto;max-width:640px;padding:12px;background:#f4f5f7;color:#1d2430}
   input,button{font:inherit;font-size:16px;padding:10px;border-radius:8px;border:1px solid #c5cad3;box-sizing:border-box}
@@ -25,9 +24,43 @@
   select{font:inherit;padding:10px;width:100%;border-radius:8px}
   nav button{padding:8px 10px}
   #receipt{display:none}
+  #labels{display:none}
+  #slip{display:none}
+  .grp{margin:14px 0 6px;color:#0f6b5c;font-size:15px}
+  #calcBox{max-width:320px;margin:auto}
+  #calcDisp{background:#0b2f2b;color:#fff;font-size:34px;direction:ltr;text-align:right;padding:14px;border-radius:12px;min-height:34px;overflow:hidden}
+  #calcSub{color:#8aa;font-size:13px;direction:ltr;text-align:right;min-height:16px}
+  #calcPad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  #calcPad button{font-size:24px;padding:16px 0;border-radius:12px;border:0;background:#e8eef0;color:#12313a}
+  #calcPad button.op{background:#d99a26;color:#062c30}
+  #calcPad button.eq{background:#0f6b5c;color:#fff}
+  #calcPad button.cl{background:#c0392b;color:#fff}
+  #camVid{width:100%;max-height:200px;background:#000;border-radius:10px}
+  #camImg{display:block;width:100%;border-radius:10px;background:#000;min-height:80px}
+  .evRow{display:flex;gap:10px;align-items:center;border-bottom:1px solid #dde;padding:6px 0}
+  .evRow img{width:96px;height:72px;object-fit:cover;border-radius:6px}
+  .bad{color:#c0392b;font-weight:bold}.okc{color:#0f6b5c}
+  .attRow{border-bottom:1px solid #dde;padding:6px 0;font-size:14px}
+  .attRow.offd{background:#f3f6f7;color:#889}
+  .sumTbl{width:100%;border-collapse:collapse;margin:8px 0}
+  .sumTbl td{padding:5px 4px;border-bottom:1px solid #e3e8ea}
+  .sumTbl td:last-child{text-align:left;font-weight:bold;direction:ltr}
+  .sumTbl tr.net td{font-size:18px;background:#e7f4ef}
+  .lbl{width:var(--lw,40mm);height:var(--lh,25mm);box-sizing:border-box;padding:1mm 1.5mm;text-align:center;overflow:hidden;color:#000;background:#fff;page-break-inside:avoid;break-inside:avoid;display:flex;flex-direction:column;justify-content:space-between;font-family:Tahoma,Arial,sans-serif}
+  .lbl .ln{font-size:9px;font-weight:bold;line-height:1.1;max-height:2.2em;overflow:hidden}
+  .lbl svg{display:block;width:100%;height:calc(var(--lh,25mm) * .42)}
+  .lbl .lc{font-size:10px;letter-spacing:1px;direction:ltr;line-height:1}
+  .lbl .lp{font-size:11px;font-weight:bold;line-height:1}
   @media print{
     body{background:#fff;margin:0;padding:0;max-width:none}
-    body>*:not(#receipt){display:none!important}
+    body>*:not(#receipt):not(#labels):not(#slip){display:none!important}
+    body.plabels #receipt{display:none!important}
+    body.pslip #receipt,body.pslip #labels{display:none!important}
+    body.pslip #slip{display:block;width:72mm;color:#000;font-size:13px}
+    #slip h3{text-align:center;margin:2px 0}
+    #slip .sl{display:flex;justify-content:space-between;border-bottom:1px dashed #000;padding:2px 0}
+    #slip .sig{margin-top:22px;border-top:1px solid #000;text-align:center;padding-top:3px}
+    body.plabels #labels{display:flex;flex-wrap:wrap;gap:1mm}
     #receipt{display:block;width:48mm;font-size:12px;color:#000}
     #receipt .row{border-bottom:1px dashed #000;padding:2px 0}
     @page{margin:2mm}
@@ -70,6 +103,7 @@
   .tile i{font-style:normal;font-size:38px;line-height:1}
   .tile.big{grid-column:span 2;min-height:130px;font-size:24px}
   .tg{background:#146c5f}.tb{background:#1565d8}.to{background:#e08a00}.tr{background:#c62828}.tp{background:#7b2fbe}.tt{background:#0aa6c9}.tk{background:#455a64}
+  #svBack,#svBack0{background:#eef3f2;color:#14332e;margin:0 0 6px}
   #homeHint{text-align:center;color:#667;font-size:13px;margin:10px 0}
 </style>
 </head>
@@ -110,6 +144,9 @@
     <button data-tab="debtTab">&#1575;&#1604;&#1583;&#1610;&#1608;&#1606;</button>
     <button data-tab="expTab">&#1605;&#1589;&#1575;&#1585;&#1610;&#1601;</button>
     <button data-tab="workTab" class="own">&#1575;&#1604;&#1593;&#1605;&#1575;&#1604;</button>
+    <button data-tab="attTab" class="own">&#1575;&#1604;&#1581;&#1590;&#1608;&#1585; &#1608;&#1575;&#1604;&#1605;&#1585;&#1578;&#1576;&#1575;&#1578;</button>
+    <button data-tab="camTab" class="own">&#1603;&#1575;&#1605;&#1610;&#1585;&#1575; &#1575;&#1604;&#1583;&#1585;&#1580;</button>
+    <button data-tab="calcTab">&#1570;&#1604;&#1577; &#1581;&#1575;&#1587;&#1576;&#1577;</button>
     <button data-tab="cntTab" class="own">&#1580;&#1585;&#1583;</button>
     <button data-tab="addTab" class="own">&#1573;&#1583;&#1582;&#1575;&#1604; &#1576;&#1590;&#1575;&#1593;&#1577;</button>
     <button data-tab="repTab" class="own">&#1575;&#1604;&#1605;&#1578;&#1575;&#1576;&#1593;&#1577;</button>
@@ -128,24 +165,37 @@
   </div>
 
   <section id="homeTab" class="tab">
+    <h4 class="grp">&#1575;&#1604;&#1588;&#1594;&#1604; &#1575;&#1604;&#1610;&#1608;&#1605;&#1610;</h4>
     <div class="tiles">
       <button class="tile big tg" data-tab="sellTab"><i>&#128722;</i>&#1576;&#1610;&#1593;</button>
       <button class="tile big to" data-tab="servTab"><i>&#128241;</i>&#1582;&#1583;&#1605;&#1575;&#1578;</button>
-      <button class="tile tb" data-tab="stockTab"><i>&#128230;</i>&#1575;&#1604;&#1605;&#1582;&#1586;&#1608;&#1606;</button>
       <button class="tile tr" data-tab="retTab"><i>&#8617;</i>&#1605;&#1585;&#1578;&#1580;&#1593;</button>
       <button class="tile tk" data-tab="recTab"><i>&#128203;</i>&#1570;&#1582;&#1585; &#1575;&#1604;&#1593;&#1605;&#1604;&#1610;&#1575;&#1578;</button>
       <button class="tile tp" data-tab="debtTab"><i>&#128210;</i>&#1575;&#1604;&#1583;&#1610;&#1608;&#1606;</button>
       <button class="tile tr" data-tab="expTab"><i>&#128184;</i>&#1605;&#1589;&#1575;&#1585;&#1610;&#1601;</button>
+      <button class="tile tt" data-tab="calcTab"><i>&#129518;</i>&#1570;&#1604;&#1577; &#1581;&#1575;&#1587;&#1576;&#1577;</button>
+      <button class="tile tb" data-tab="closeTab"><i>&#9989;</i>&#1578;&#1602;&#1601;&#1610;&#1604; &#1575;&#1604;&#1610;&#1608;&#1605;</button>
+    </div>
+    <h4 class="grp">&#1575;&#1604;&#1605;&#1581;&#1575;&#1601;&#1592; &#1608;&#1575;&#1604;&#1605;&#1606;&#1575;&#1583;&#1610;&#1576;</h4>
+    <div class="tiles">
       <button class="tile tg" data-tab="walTab"><i>&#128179;</i>&#1575;&#1604;&#1605;&#1581;&#1575;&#1601;&#1592;</button>
       <button class="tile tt" data-tab="delTab"><i>&#128757;</i>&#1575;&#1604;&#1605;&#1606;&#1575;&#1583;&#1610;&#1576;</button>
+    </div>
+    <h4 class="grp">&#1575;&#1604;&#1605;&#1582;&#1586;&#1606;</h4>
+    <div class="tiles">
+      <button class="tile tb" data-tab="stockTab"><i>&#128230;</i>&#1575;&#1604;&#1605;&#1582;&#1586;&#1608;&#1606;</button>
       <button class="tile to" data-tab="lowTab"><i>&#9888;</i>&#1575;&#1604;&#1606;&#1608;&#1575;&#1602;&#1589;</button>
-      <button class="tile tb" data-tab="closeTab"><i>&#9989;</i>&#1578;&#1602;&#1601;&#1610;&#1604; &#1575;&#1604;&#1610;&#1608;&#1605;</button>
-      <button class="tile tg own" data-tab="repTab"><i>&#128200;</i>&#1575;&#1604;&#1605;&#1578;&#1575;&#1576;&#1593;&#1577;</button>
       <button class="tile tb own" data-tab="addTab"><i>&#10133;</i>&#1573;&#1583;&#1582;&#1575;&#1604; &#1576;&#1590;&#1575;&#1593;&#1577;</button>
       <button class="tile tt own" data-tab="cntTab"><i>&#128290;</i>&#1580;&#1585;&#1583;</button>
       <button class="tile tp own" data-tab="supTab"><i>&#128666;</i>&#1575;&#1604;&#1605;&#1608;&#1585;&#1583;&#1610;&#1606;</button>
+    </div>
+    <h4 class="grp own">&#1575;&#1604;&#1605;&#1575;&#1604;&#1603;</h4>
+    <div class="tiles own">
+      <button class="tile tg own" data-tab="repTab"><i>&#128200;</i>&#1575;&#1604;&#1605;&#1578;&#1575;&#1576;&#1593;&#1577;</button>
       <button class="tile to own" data-tab="statTab"><i>&#128202;</i>&#1575;&#1604;&#1578;&#1581;&#1604;&#1610;&#1604;</button>
       <button class="tile tk own" data-tab="workTab"><i>&#128101;</i>&#1575;&#1604;&#1593;&#1605;&#1575;&#1604;</button>
+      <button class="tile tb own" data-tab="attTab"><i>&#9200;</i>&#1575;&#1604;&#1581;&#1590;&#1608;&#1585; &#1608;&#1575;&#1604;&#1605;&#1585;&#1578;&#1576;&#1575;&#1578;</button>
+      <button class="tile tr own" data-tab="camTab"><i>&#128249;</i>&#1603;&#1575;&#1605;&#1610;&#1585;&#1575; &#1575;&#1604;&#1583;&#1585;&#1580;</button>
     </div>
     <div id="homeHint">&#1575;&#1605;&#1587;&#1581; &#1571;&#1610; &#1576;&#1575;&#1585;&#1603;&#1608;&#1583; &#1605;&#1606; &#1607;&#1606;&#1575; &#1608;&#1607;&#1610;&#1601;&#1578;&#1581; &#1575;&#1604;&#1576;&#1610;&#1593; &#1604;&#1608;&#1581;&#1583;&#1607;</div>
   </section>
@@ -203,24 +253,77 @@
     <button id="workBtn">&#1573;&#1590;&#1575;&#1601;&#1577; / &#1578;&#1594;&#1610;&#1610;&#1585; &#1575;&#1604;&#1576;&#1575;&#1587;&#1608;&#1585;&#1583;</button>
     <div id="workers"></div>
   </section>
+
+  <section id="calcTab" class="tab card" hidden>
+    <div id="calcBox"><div id="calcSub"></div><div id="calcDisp">0</div><div id="calcPad"></div></div>
+  </section>
+  <section id="attTab" class="tab card" hidden>
+    <h3>&#1576;&#1610;&#1575;&#1606;&#1575;&#1578; &#1575;&#1604;&#1593;&#1575;&#1605;&#1604;</h3>
+    <div class="f"><label>&#1575;&#1604;&#1593;&#1575;&#1605;&#1604;</label><select id="aWk"></select></div>
+    <div class="f"><label>&#1575;&#1604;&#1605;&#1585;&#1578;&#1576; &#1575;&#1604;&#1588;&#1607;&#1585;&#1610; (&#1580;)</label><input id="aSal" type="number" min="0" step="any" inputmode="decimal"></div>
+    <div class="f"><label>&#1576;&#1610;&#1588;&#1578;&#1594;&#1604; &#1605;&#1606; &#1575;&#1604;&#1587;&#1575;&#1593;&#1577;</label><input id="aFrom" type="time"></div>
+    <div class="f"><label>&#1604;&#1581;&#1583; &#1575;&#1604;&#1587;&#1575;&#1593;&#1577;</label><input id="aTo" type="time"></div>
+    <div class="f"><label>&#1610;&#1608;&#1605; &#1575;&#1604;&#1573;&#1580;&#1575;&#1586;&#1577; &#1575;&#1604;&#1571;&#1587;&#1576;&#1608;&#1593;&#1610;</label><select id="aOff"><option value="0">&#1605;&#1601;&#1610;&#1588;</option><option value="6">&#1575;&#1604;&#1587;&#1576;&#1578;</option><option value="7">&#1575;&#1604;&#1571;&#1581;&#1583;</option><option value="1">&#1575;&#1604;&#1575;&#1579;&#1606;&#1610;&#1606;</option><option value="2">&#1575;&#1604;&#1579;&#1604;&#1575;&#1579;&#1575;&#1569;</option><option value="3">&#1575;&#1604;&#1571;&#1585;&#1576;&#1593;&#1575;&#1569;</option><option value="4">&#1575;&#1604;&#1582;&#1605;&#1610;&#1587;</option><option value="5">&#1575;&#1604;&#1580;&#1605;&#1593;&#1577;</option></select></div>
+    <div class="f"><label>&#1587;&#1605;&#1575;&#1581;&#1610;&#1577; &#1575;&#1604;&#1578;&#1571;&#1582;&#1610;&#1585; (&#1583;&#1602;&#1610;&#1602;&#1577;)</label><input id="aGrace" type="number" min="0" max="120" inputmode="numeric"></div>
+    <div class="f"><label>&#1575;&#1604;&#1587;&#1575;&#1593;&#1575;&#1578; &#1575;&#1604;&#1586;&#1610;&#1575;&#1583;&#1577;</label><select id="aOt"><option value="no">&#1605;&#1578;&#1578;&#1581;&#1587;&#1576;&#1588;</option><option value="yes">&#1578;&#1578;&#1581;&#1587;&#1576; &#1601;&#1610; &#1575;&#1604;&#1605;&#1585;&#1578;&#1576;</option></select></div>
+    <button id="aSave">&#1581;&#1601;&#1592; &#1576;&#1610;&#1575;&#1606;&#1575;&#1578; &#1575;&#1604;&#1593;&#1575;&#1605;&#1604;</button>
+    <button id="aCard">&#1591;&#1576;&#1575;&#1593;&#1577; &#1603;&#1575;&#1585;&#1578; &#1575;&#1604;&#1576;&#1575;&#1585;&#1603;&#1608;&#1583;</button>
+    <div id="aCode" style="font-size:13px;color:#667"></div>
+    <h3>&#1581;&#1587;&#1575;&#1576; &#1601;&#1578;&#1585;&#1577;</h3>
+    <div class="f"><label>&#1605;&#1606; &#1610;&#1608;&#1605;</label><input id="aFromD" type="date"></div>
+    <div class="f"><label>&#1604;&#1581;&#1583; &#1610;&#1608;&#1605;</label><input id="aToD" type="date"></div>
+    <button id="aShow">&#1575;&#1593;&#1585;&#1590; &#1575;&#1604;&#1581;&#1587;&#1575;&#1576;</button>
+    <div id="aRes"></div>
+    <div id="aAdjBox" hidden>
+      <h3>&#1587;&#1604;&#1601;&#1577; / &#1582;&#1589;&#1605; / &#1605;&#1603;&#1575;&#1601;&#1571;&#1577;</h3>
+      <select id="aType"><option>&#1587;&#1604;&#1601;&#1577;</option><option>&#1582;&#1589;&#1605;</option><option>&#1605;&#1603;&#1575;&#1601;&#1571;&#1577;</option></select>
+      <input id="aAmt" type="number" min="0" step="any" inputmode="decimal" placeholder="&#1575;&#1604;&#1605;&#1576;&#1604;&#1594;">
+      <input id="aNote" placeholder="&#1575;&#1604;&#1587;&#1576;&#1576; (&#1575;&#1582;&#1578;&#1610;&#1575;&#1585;&#1610;)">
+      <button id="aAdd">&#1573;&#1590;&#1575;&#1601;&#1577;</button>
+      <label><input id="aDrawer" type="checkbox" style="width:auto" checked> &#1575;&#1604;&#1602;&#1576;&#1590; &#1605;&#1606; &#1575;&#1604;&#1583;&#1585;&#1580;</label>
+      <button id="aSlip">&#1591;&#1576;&#1575;&#1593;&#1577; &#1608;&#1589;&#1604; &#1575;&#1604;&#1602;&#1576;&#1590;</button>
+      <button id="aPay">&#1578;&#1587;&#1580;&#1610;&#1604; &#1573;&#1606; &#1575;&#1604;&#1593;&#1575;&#1605;&#1604; &#1602;&#1576;&#1590;</button>
+    </div>
+  </section>
+  <section id="camTab" class="tab card" hidden>
+    <h3>&#1603;&#1575;&#1605;&#1610;&#1585;&#1575; &#1575;&#1604;&#1583;&#1585;&#1580;</h3>
+    <div style="font-size:13px;color:#667">&#1575;&#1601;&#1578;&#1581; &#1575;&#1604;&#1576;&#1585;&#1606;&#1575;&#1605;&#1580; &#1593;&#1604;&#1609; &#1578;&#1604;&#1610;&#1601;&#1608;&#1606; &#1578;&#1575;&#1606;&#1610;&#1548; &#1575;&#1583;&#1582;&#1604; &#1576;&#1576;&#1575;&#1587;&#1608;&#1585;&#1583; &#1575;&#1604;&#1605;&#1575;&#1604;&#1603;&#1548; &#1579;&#1576;&#1617;&#1578;&#1607; &#1602;&#1583;&#1575;&#1605; &#1575;&#1604;&#1583;&#1585;&#1580; &#1608;&#1575;&#1590;&#1594;&#1591; "&#1575;&#1604;&#1580;&#1607;&#1575;&#1586; &#1583;&#1607; &#1603;&#1575;&#1605;&#1610;&#1585;&#1575;". &#1587;&#1610;&#1576;&#1607; &#1605;&#1608;&#1589;&#1617;&#1604; &#1576;&#1575;&#1604;&#1588;&#1575;&#1581;&#1606;. &#1586;&#1585;&#1575;&#1585; "&#1605;&#1588;&#1575;&#1607;&#1583;&#1577; &#1605;&#1576;&#1575;&#1588;&#1585;&#1577;" &#1576;&#1610;&#1608;&#1589;&#1604;&#1603; &#1576;&#1601;&#1610;&#1583;&#1610;&#1608; &#1581;&#1610; &#1605;&#1606; &#1575;&#1604;&#1578;&#1604;&#1610;&#1601;&#1608;&#1606; &#1583;&#1607; (&#1576;&#1610;&#1578;&#1589;&#1604; &#1601;&#1610; 5 &#1604;&#1600; 15 &#1579;&#1575;&#1606;&#1610;&#1577;). &#1604;&#1608; &#1575;&#1604;&#1606;&#1578; &#1602;&#1591;&#1593; &#1593;&#1604;&#1609; &#1578;&#1604;&#1610;&#1601;&#1608;&#1606; &#1575;&#1604;&#1603;&#1575;&#1605;&#1610;&#1585;&#1575; &#1576;&#1610;&#1581;&#1601;&#1592; &#1575;&#1604;&#1581;&#1585;&#1603;&#1577; &#1593;&#1604;&#1610;&#1607; &#1608;&#1576;&#1610;&#1576;&#1593;&#1578;&#1607;&#1575; &#1604;&#1605;&#1575; &#1575;&#1604;&#1606;&#1578; &#1610;&#1585;&#1580;&#1593;.</div>
+    <select id="camSens"><option value="0.04">&#1581;&#1587;&#1575;&#1587;&#1610;&#1577; &#1605;&#1578;&#1608;&#1587;&#1591;&#1577;</option><option value="0.015">&#1581;&#1587;&#1575;&#1587;&#1610;&#1577; &#1593;&#1575;&#1604;&#1610;&#1577;</option><option value="0.1">&#1581;&#1587;&#1575;&#1587;&#1610;&#1577; &#1602;&#1604;&#1610;&#1604;&#1577;</option></select>
+    <button id="camOn">&#1575;&#1604;&#1580;&#1607;&#1575;&#1586; &#1583;&#1607; &#1603;&#1575;&#1605;&#1610;&#1585;&#1575;</button>
+    <button id="camOff" hidden>&#1573;&#1610;&#1602;&#1575;&#1601; &#1575;&#1604;&#1603;&#1575;&#1605;&#1610;&#1585;&#1575;</button>
+    <video id="camVid" playsinline muted hidden></video>
+    <div id="camQn" style="font-size:12px;color:#c0392b"></div>
+    <div id="camSt" style="font-size:13px"></div>
+    <h3>&#1605;&#1588;&#1575;&#1607;&#1583;&#1577;</h3>
+    <button id="camWatch">&#1605;&#1588;&#1575;&#1607;&#1583;&#1577; &#1605;&#1576;&#1575;&#1588;&#1585;&#1577;</button>
+    <video id="camLive" playsinline autoplay muted controls hidden style="width:100%;border-radius:10px;background:#000"></video>
+    <img id="camImg" alt="" hidden>
+    <div id="camInfo" style="font-size:13px"></div>
+    <h3>&#1570;&#1582;&#1585; &#1581;&#1585;&#1603;&#1577; &#1602;&#1583;&#1575;&#1605; &#1575;&#1604;&#1583;&#1585;&#1580;</h3>
+    <div id="camEv"></div>
+  </section>
   <section id="stockTab" class="tab card" hidden><input id="search" placeholder="&#128269; &#1576;&#1581;&#1579; &#1576;&#1575;&#1604;&#1575;&#1587;&#1605; &#1571;&#1608; &#1575;&#1604;&#1576;&#1575;&#1585;&#1603;&#1608;&#1583;"><div id="stock"></div></section>
   <section id="servTab" class="tab card" hidden>
-    <div id="svGrid" class="grid"></div>
-    <div class="own"><button id="svRepBtn">&#1571;&#1585;&#1576;&#1575;&#1581; &#1575;&#1604;&#1582;&#1583;&#1605;&#1575;&#1578; (&#1575;&#1604;&#1610;&#1608;&#1605; &#1608;&#1575;&#1604;&#1588;&#1607;&#1585;)</button><div id="svRepOut"></div></div>
+    <div id="svHome"><div id="svGrid" class="tiles"></div>
+    <div class="own"><button id="svRepBtn">&#1571;&#1585;&#1576;&#1575;&#1581; &#1575;&#1604;&#1582;&#1583;&#1605;&#1575;&#1578; (&#1575;&#1604;&#1610;&#1608;&#1605; &#1608;&#1575;&#1604;&#1588;&#1607;&#1585;)</button><div id="svRepOut"></div></div></div>
+    <div id="svSubBox" hidden><button id="svBack0" type="button">&#8594; &#1585;&#1580;&#1608;&#1593;</button><h3 id="svSubTitle"></h3><div id="svSub" class="tiles"></div></div>
     <div id="svForm" hidden>
+      <button id="svBack" type="button">&#8594; &#1585;&#1580;&#1608;&#1593;</button>
       <h3 id="svTitle"></h3>
       <div class="f" id="fOps"><label>&#1575;&#1604;&#1588;&#1585;&#1603;&#1577;</label><div id="svOps" class="chips"></div></div>
       <div class="f" id="fType"><label>&#1606;&#1608;&#1593; &#1575;&#1604;&#1588;&#1581;&#1606;</label><select id="sType"></select></div>
       <div class="f" id="fPhone"><label>&#1585;&#1602;&#1605; &#1575;&#1604;&#1605;&#1608;&#1576;&#1575;&#1610;&#1604;</label><input id="sPhone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx"></div>
-      <div class="f" id="fAmt"><label>&#1575;&#1604;&#1605;&#1576;&#1604;&#1594; (&#1586;&#1610; &#1575;&#1604;&#1605;&#1575;&#1603;&#1610;&#1606;&#1577;)</label><select id="sAmt"></select></div>
+      <div class="f" id="fAmt"><label id="lbAmt">&#1575;&#1604;&#1605;&#1576;&#1604;&#1594; (&#1586;&#1610; &#1575;&#1604;&#1605;&#1575;&#1603;&#1610;&#1606;&#1577;)</label><select id="sAmt"></select></div>
       <div class="f" id="fQty"><label>&#1575;&#1604;&#1593;&#1583;&#1583;</label><input id="sQty" type="number" min="1" step="1"></div>
       <div class="f" id="fPrice"><label id="lbPrice">&#1575;&#1604;&#1587;&#1593;&#1585;</label><input id="sPrice" type="number" min="0" step="any"></div>
       <div class="f" id="fCost"><label id="lbCost">&#1575;&#1604;&#1578;&#1603;&#1604;&#1601;&#1577;</label><input id="sCost" type="number" min="0" step="any"></div>
       <div id="sTotal"></div>
-      <div class="f" id="fNote"><label>&#1578;&#1601;&#1575;&#1589;&#1610;&#1604; (&#1604;&#1575;&#1586;&#1605; &#1604;&#1608; &#1575;&#1582;&#1578;&#1585;&#1578; &#1571;&#1582;&#1585;&#1609;)</label><input id="sNote"></div>
+      <div class="f" id="fNote"><label id="lbNote">&#1578;&#1601;&#1575;&#1589;&#1610;&#1604; (&#1575;&#1582;&#1578;&#1610;&#1575;&#1585;&#1610;)</label><input id="sNote"></div>
+      <details id="payMore"><summary style="font-weight:bold;margin:10px 0;cursor:pointer">&#1591;&#1585;&#1610;&#1602;&#1577; &#1575;&#1604;&#1583;&#1601;&#1593; / &#1583;&#1610;&#1606; &#1593;&#1604;&#1609; &#1575;&#1604;&#1593;&#1605;&#1610;&#1604;</summary>
       <div class="f" id="fTime"><label>&#1575;&#1587;&#1578;&#1604;&#1575;&#1605; &#1575;&#1604;&#1587;&#1593;&#1585;</label><select id="sTime"><option value="before">&#1575;&#1587;&#1578;&#1604;&#1605;&#1578; &#1575;&#1604;&#1587;&#1593;&#1585; (&#1602;&#1576;&#1604;)</option><option value="after">&#1607;&#1587;&#1578;&#1604;&#1605; &#1575;&#1604;&#1587;&#1593;&#1585; &#1576;&#1593;&#1583;&#1610;&#1606; (&#1583;&#1610;&#1606; &#1593;&#1604;&#1609; &#1575;&#1604;&#1593;&#1605;&#1610;&#1604;)</option></select></div>
       <div class="f" id="fPay"><label>&#1591;&#1585;&#1610;&#1602;&#1577; &#1575;&#1604;&#1583;&#1601;&#1593;</label><select id="sPay"><option value="cash">&#1603;&#1575;&#1588;</option><option value="vf">&#1601;&#1608;&#1583;&#1575;&#1601;&#1608;&#1606; &#1603;&#1575;&#1588;</option><option value="transfer">&#1578;&#1581;&#1608;&#1610;&#1604;</option></select></div>
       <div class="f" id="fCust"><label>&#1575;&#1587;&#1605; &#1575;&#1604;&#1593;&#1605;&#1610;&#1604; (&#1604;&#1575;&#1586;&#1605; &#1604;&#1608; &#1607;&#1610;&#1583;&#1601;&#1593; &#1576;&#1593;&#1583;&#1610;&#1606;)</label><input id="sCust" list="clients"></div>
+      </details>
       <button id="servBtn">&#1578;&#1587;&#1580;&#1610;&#1604;</button>
     </div>
   </section>
@@ -280,13 +383,23 @@
     <input id="pQty" type="number" min="0" step="1" placeholder="&#1575;&#1604;&#1603;&#1605;&#1610;&#1577; &#1575;&#1604;&#1605;&#1608;&#1580;&#1608;&#1583;&#1577; &#1583;&#1604;&#1608;&#1602;&#1578;&#1610;">
     <input id="pMin" type="number" min="0" step="1" placeholder="&#1606;&#1576;&#1617;&#1607;&#1606;&#1610; &#1604;&#1605;&#1575; &#1575;&#1604;&#1603;&#1605;&#1610;&#1577; &#1578;&#1608;&#1589;&#1604; (&#1575;&#1604;&#1593;&#1575;&#1583;&#1610; 3)">
     <label class="check"><input id="pQuick" type="checkbox"> &#1586;&#1585;&#1575;&#1585; &#1587;&#1585;&#1610;&#1593; &#1601;&#1610; &#1588;&#1575;&#1588;&#1577; &#1575;&#1604;&#1576;&#1610;&#1593; (&#1604;&#1604;&#1610; &#1605;&#1604;&#1608;&#1588; &#1576;&#1575;&#1585;&#1603;&#1608;&#1583;)</label>
+    <button id="autoCode" type="button">&#128290; &#1576;&#1575;&#1585;&#1603;&#1608;&#1583; &#1578;&#1604;&#1602;&#1575;&#1574;&#1610; (&#1604;&#1604;&#1589;&#1606;&#1601; &#1575;&#1604;&#1604;&#1610; &#1605;&#1604;&#1608;&#1588; &#1576;&#1575;&#1585;&#1603;&#1608;&#1583;)</button>
     <button id="saveBtn">&#1581;&#1601;&#1592;</button>
+    <div class="card" style="background:#f4f8f7">
+      <b>&#128424; &#1605;&#1604;&#1589;&#1602;&#1575;&#1578; &#1575;&#1604;&#1576;&#1575;&#1585;&#1603;&#1608;&#1583;</b>
+      <div class="row"><span>&#1593;&#1583;&#1583; &#1575;&#1604;&#1605;&#1604;&#1589;&#1602;&#1575;&#1578;</span><input id="lbCopies" type="number" min="1" value="1"></div>
+      <div class="row"><span>&#1575;&#1604;&#1581;&#1580;&#1605;</span><select id="lbSize" style="width:auto"><option value="40x25">&#1589;&#1594;&#1610;&#1585; 40 x 25 &#1605;&#1605;</option><option value="50x30">&#1608;&#1587;&#1591; 50 x 30 &#1605;&#1605;</option><option value="60x40">&#1603;&#1576;&#1610;&#1585; 60 x 40 &#1605;&#1605;</option></select></div>
+      <button id="lblOne" type="button">&#1575;&#1591;&#1576;&#1593; &#1605;&#1604;&#1589;&#1602; &#1575;&#1604;&#1589;&#1606;&#1601; &#1575;&#1604;&#1604;&#1610; &#1602;&#1583;&#1575;&#1605;&#1603;</button>
+      <button id="lblAll" type="button">&#1575;&#1591;&#1576;&#1593; &#1605;&#1604;&#1589;&#1602; &#1604;&#1603;&#1604; &#1575;&#1604;&#1571;&#1589;&#1606;&#1575;&#1601; &#1575;&#1604;&#1604;&#1610; &#1604;&#1610;&#1607;&#1575; &#1576;&#1575;&#1585;&#1603;&#1608;&#1583; &#1583;&#1575;&#1582;&#1604;&#1610;</button>
+    </div>
   </section>
 
   <section id="repTab" class="tab card" hidden><div id="report"></div></section>
 </div>
 
 <div id="receipt"></div>
+<div id="slip"></div>
+<div id="labels"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
 <script>
@@ -316,7 +429,7 @@ function call(name, args, done, btn) {
 $('loginBtn').onclick = () => {
   const p = $('pass').value;
   call('login', [p], r => {
-    pass = p; role = r.role; shop = r.shop; $('who').textContent = shop + ' - ' + r.name; products = r.products; $('pass').value = '';
+    pass = p; role = r.role; shop = r.shop; $('who').textContent = shop + ' - ' + r.name; products = r.products; $('pass').value = ''; queue.filter(q => q.name === 'sale2').forEach(q => q.args[0].forEach(i => { const x = products.find(y => y.code === i.code); if (x) x.qty -= i.qty; }));
     $('loginBox').hidden = true; $('app').hidden = false;
     document.querySelectorAll('.own').forEach(b => { b.hidden = role !== 'owner'; b.disabled = role !== 'owner'; }); $('wOp').value = 'send';
     draw(); show('homeTab'); call('extras', [pass], setEx); call('chargeMenu', [pass], m => { chargeMenu = Array.isArray(m) ? m : []; }); call('serviceConfig', [pass], c => { svCfg = Array.isArray(c) ? c : []; });
@@ -325,7 +438,7 @@ $('loginBtn').onclick = () => {
 // \u0627\u0644\u062e\u0631\u0648\u062c \u0628\u064a\u0645\u0633\u062d \u0643\u0644 \u062d\u0627\u062c\u0629 \u0645\u0646 \u0627\u0644\u0634\u0627\u0634\u0629
 $('outBtn').onclick = resetAll;
 function resetAll() {
-  pass = ''; role = ''; products = []; cart = {};
+  stopCam(); stopWatch(); pass = ''; role = ''; products = []; cart = {};
   ['report', 'debts', 'workers', 'receipt', 'who', 'undo', 'low', 'stats', 'supList', 'closeRes', 'balances', 'delList', 'recInv', 'recExp', 'cntList', 'cntRes', 'plList'].forEach(i => $(i).textContent = '');
   $('printBtn').hidden = true; $('customer').value = ''; $('credit').checked = false; ex = { items: {}, phones: {} }; bill = ''; $('waBox').hidden = true; ['disc', 'waPhone', 'search', 'cOpen', 'cCount', 'sNote', 'sPrice', 'sCost', 'sCust', 'dbName', 'dbAmt'].forEach(i => $(i).value = ''); clearForm(); svReset(); show('homeTab'); draw();
   $('app').hidden = true; $('loginBox').hidden = false;
@@ -347,6 +460,7 @@ document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
   $('scan').hidden = !['sellTab', 'addTab', 'cntTab'].includes(tab);
   if (tab === 'repTab') loadReport();
   if (tab === 'sellTab') setTimeout(focusScan, 50);
+  if (tab === 'servTab') svReset();
   if (tab === 'recTab') call('recent', [pass], drawRecent);
   if (tab === 'lowTab') drawLow();
   if (tab === 'cntTab') drawCnt();
@@ -354,6 +468,8 @@ document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
   if (tab === 'supTab' || tab === 'statTab') call('insights', [pass], drawInsights);
   if (tab === 'debtTab' || tab === 'sellTab' || tab === 'servTab') call('debts', [pass], drawDebts);
   if (tab === 'workTab') call('listWorkers', [pass], drawWorkers);
+  if (tab === 'attTab') attOpen();
+  if (tab === 'camTab') camOpen();
 });
 
 function draw() {
@@ -408,6 +524,7 @@ function scanIn(code) {
 const norm = s => String(s).trim().replace(/[\u0660-\u0669]/g, d => '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d));
 function found(text) {
   text = norm(text);
+  if (/^[Ww]\d{6}$/.test(text)) { beep(true); call('punch', [pass, text.toUpperCase()], r => say((r.action === 'in' ? '\u062a\u0645 \u062a\u0633\u062c\u064a\u0644 \u062d\u0636\u0648\u0631 ' : '\u062a\u0645 \u062a\u0633\u062c\u064a\u0644 \u0627\u0646\u0635\u0631\u0627\u0641 ') + r.name + ' - ' + r.time)); return; }
   let n = 1; const mq = /^(\d{1,3})\s*[*xX\u00d7]\s*(.+)$/.exec(text);
   if (mq) { n = Number(mq[1]); text = mq[2].trim(); }
   if (!text) return;
@@ -642,12 +759,55 @@ $('workBtn').onclick = () => call('saveWorker', [pass, $('wName').value, $('wPas
   drawWorkers(r); $('wName').value = $('wPass').value = ''; say('\u0627\u062a\u062d\u0641\u0638');
 }, $('workBtn'));
 
+
+
+// ===== \u0628\u0627\u0631\u0643\u0648\u062f \u062f\u0627\u062e\u0644\u064a + \u0645\u0644\u0635\u0642\u0627\u062a (Code 128) =====
+const C128 = '212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112'.split(' ');
+function c128svg(text) {
+  const codes = [104]; let sum = 104;
+  for (const ch of String(text)) { const v = ch.charCodeAt(0) - 32; if (v < 0 || v > 94) continue; codes.push(v); sum += v * (codes.length - 1); }
+  codes.push(sum % 103); codes.push(106);
+  let x = 10, bars = '';
+  codes.forEach(c => { const p = C128[c]; for (let i = 0; i < p.length; i++) { const w = Number(p[i]); if (i % 2 === 0) bars += '<rect x="' + x + '" y="0" width="' + w + '" height="40"/>'; x += w; } });
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (x + 10) + ' 40" preserveAspectRatio="none" shape-rendering="crispEdges"><g fill="#000">' + bars + '</g></svg>';
+}
+const isAuto = c => /^9\d{6}$/.test(String(c));
+function nextCode() { let m = 9000000; products.forEach(p => { if (isAuto(p.code)) m = Math.max(m, Number(p.code)); }); return String(m + 1); }
+function printLabels(list, copies) {
+  const [w, hh] = $('lbSize').value.split('x');
+  const box = $('labels'); box.style.setProperty('--lw', w + 'mm'); box.style.setProperty('--lh', hh + 'mm');
+  box.replaceChildren();
+  list.forEach(p => {
+    for (let i = 0; i < copies; i++) {
+      const d = el('div', undefined, 'lbl');
+      d.append(el('div', p.name, 'ln'));
+      const s = el('div'); s.innerHTML = c128svg(p.code); d.append(s.firstChild);
+      d.append(el('div', p.code, 'lc'));
+      if (Number(p.sell) > 0) d.append(el('div', p.sell + ' \u062c', 'lp'));
+      box.append(d);
+    }
+  });
+  if (!box.children.length) { say('\u0645\u0641\u064a\u0634 \u0645\u0644\u0635\u0642\u0627\u062a'); return; }
+  document.body.classList.add('plabels');
+  const done = () => { document.body.classList.remove('plabels'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  setTimeout(() => window.print(), 100);
+}
+$('autoCode').onclick = () => { $('pCode').value = nextCode(); if (!$('pName').value) $('pName').focus(); say('\u0627\u0644\u0628\u0627\u0631\u0643\u0648\u062f \u0627\u0644\u062a\u0644\u0642\u0627\u0626\u064a: ' + $('pCode').value + ' - \u0627\u0643\u062a\u0628 \u0627\u0644\u0627\u0633\u0645 \u0648\u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u0648\u062f\u0648\u0633 \u062d\u0641\u0638'); };
+$('lblOne').onclick = () => {
+  const code = $('pCode').value.trim(), name = $('pName').value.trim();
+  if (!code) { say('\u0627\u062f\u0648\u0633 \u0628\u0627\u0631\u0643\u0648\u062f \u062a\u0644\u0642\u0627\u0626\u064a \u0623\u0648 \u0627\u0641\u062a\u062d \u0635\u0646\u0641 \u0627\u0644\u0623\u0648\u0644'); return; }
+  printLabels([{ code, name: name || code, sell: $('pSell').value }], Math.max(1, Math.floor(Number($('lbCopies').value)) || 1));
+};
+$('lblAll').onclick = () => printLabels(products.filter(p => isAuto(p.code)), Math.max(1, Math.floor(Number($('lbCopies').value)) || 1));
 $('saveBtn').onclick = () => {
   const p = { code: $('pCode').value, name: $('pName').value, buy: $('pBuy').value, sell: $('pSell').value, qty: $('pQty').value };
   const min = $('pMin').value === '' ? 3 : $('pMin').value, quick = $('pQuick').checked;
+  if (!p.code.trim()) { p.code = nextCode(); $('pCode').value = p.code; }
+  const gen = isAuto(p.code.trim()) && !products.some(x => x.code === p.code.trim());
   call('saveProduct2', [pass, p], r => {
     products = r;
-    call('saveItemExtra', [pass, p.code.trim(), min, quick], x => { setEx(x); clearForm(); say('\u0627\u062a\u062d\u0641\u0638'); }, $('saveBtn'));
+    call('saveItemExtra', [pass, p.code.trim(), min, quick], x => { setEx(x); const copies = Math.max(1, Math.floor(Number(p.qty)) || 1); say(gen ? '\u0627\u062a\u062d\u0641\u0638 - \u0627\u0644\u0628\u0627\u0631\u0643\u0648\u062f ' + p.code : '\u0627\u062a\u062d\u0641\u0638'); if (gen && confirm('\u0627\u0644\u0635\u0646\u0641 \u062e\u062f \u0628\u0627\u0631\u0643\u0648\u062f ' + p.code + '. \u062a\u0637\u0628\u0639 \u0645\u0644\u0635\u0642 \u0627\u0644\u0628\u0627\u0631\u0643\u0648\u062f \u062f\u0644\u0648\u0642\u062a\u064a (' + copies + ' \u0645\u0644\u0635\u0642)\u061f')) printLabels([{ code: p.code, name: p.name || p.code, sell: p.sell }], copies); clearForm(); }, $('saveBtn'));
   }, $('saveBtn'));
 };
 
@@ -664,20 +824,29 @@ function drawLow() {
 }
 // ===== \u0634\u0627\u0634\u0629 \u0627\u0644\u062e\u062f\u0645\u0627\u062a =====
 const OPERATORS = ['\u0641\u0648\u062f\u0627\u0641\u0648\u0646', '\u0627\u062a\u0635\u0627\u0644\u0627\u062a', '\u0623\u0648\u0631\u0646\u062c', '\u0648\u064a'];
-const SV = [
-  { t: '\u0641\u0648\u062f\u0627\u0641\u0648\u0646 \u0643\u0627\u0634 - \u0627\u0633\u062a\u0644\u0627\u0645', kind: 'wallet', op: 'receive' }, { t: '\u0641\u0648\u062f\u0627\u0641\u0648\u0646 \u0643\u0627\u0634 - \u062a\u062d\u0648\u064a\u0644', kind: 'wallet', op: 'send' },
-  { t: '\u062a\u0635\u0648\u064a\u0631', kind: 'qty' }, { t: '\u0637\u0628\u0627\u0639\u0629', kind: 'qty' },
-  { t: '\u0627\u0644\u0634\u062d\u0646', kind: 'topup', ops: OPERATORS }, { t: '\u0643\u0631\u0648\u062a', kind: 'plain', ops: OPERATORS },
-  { t: '\u0628\u0627\u0642\u0627\u062a \u0623\u0633\u0628\u0648\u0639\u064a\u0629', kind: 'plain', ops: OPERATORS }, { t: '\u0628\u0627\u0642\u0627\u062a \u0634\u0647\u0631\u064a\u0629', kind: 'plain', ops: OPERATORS },
-  { t: '\u0642\u0631\u0648\u0636', kind: 'plain' }, { t: '\u0646\u062a \u0623\u0631\u0636\u064a', kind: 'plain' }, { t: '\u062e\u0637 \u0623\u0631\u0636\u064a', kind: 'plain' },
-  { t: '\u0643\u0647\u0631\u0628\u0627\u0621', kind: 'plain' }, { t: '\u0641\u0643\u0629', kind: 'plain' }, { t: '\u0623\u062e\u0631\u0649', kind: 'plain' }];
+const SVD = {};
+[{ t: '\u0627\u0644\u0634\u062d\u0646', kind: 'topup', ops: OPERATORS }, { t: '\u0643\u0631\u0648\u062a', kind: 'card', ops: OPERATORS }, { t: '\u062a\u0635\u0648\u064a\u0631', kind: 'qty' }, { t: '\u0637\u0628\u0627\u0639\u0629', kind: 'qty' }, { t: '\u0623\u062e\u0631\u0649', kind: 'plain' },
+ { t: '\u0633\u062d\u0628 / \u0627\u0633\u062a\u0644\u0627\u0645', kind: 'wallet', op: 'receive' }, { t: '\u062a\u062d\u0648\u064a\u0644 / \u0625\u064a\u062f\u0627\u0639', kind: 'wallet', op: 'send' },
+ { t: '\u0643\u0647\u0631\u0628\u0627\u0621', kind: 'plain' }, { t: '\u0642\u0631\u0648\u0636', kind: 'plain' },
+ { t: '\u0628\u0627\u0642\u0627\u062a \u0623\u0633\u0628\u0648\u0639\u064a\u0629', kind: 'plain', ops: OPERATORS }, { t: '\u0628\u0627\u0642\u0627\u062a \u0634\u0647\u0631\u064a\u0629', kind: 'plain', ops: OPERATORS },
+ { t: '\u0646\u062a \u0623\u0631\u0636\u064a', kind: 'plain' }, { t: '\u062e\u0637 \u0623\u0631\u0636\u064a', kind: 'plain' }, { t: '\u0641\u0643\u0629', kind: 'plain' }].forEach(c => SVD[c.t] = c);
+const SVT = [
+  { t: '\u0627\u0644\u0634\u062d\u0646', ic: '\u{1F4F1}', cls: 'to', pick: '\u0627\u0644\u0634\u062d\u0646' }, { t: '\u0643\u0631\u0648\u062a', ic: '\u{1F0CF}', cls: 'tt', pick: '\u0643\u0631\u0648\u062a' },
+  { t: '\u062e\u062f\u0645\u0627\u062a \u0645\u0627\u0644\u064a\u0629', ic: '\u{1F3E6}', cls: 'tg', sub: ['\u0633\u062d\u0628 / \u0627\u0633\u062a\u0644\u0627\u0645', '\u062a\u062d\u0648\u064a\u0644 / \u0625\u064a\u062f\u0627\u0639', '\u0643\u0647\u0631\u0628\u0627\u0621', '\u0642\u0631\u0648\u0636'] }, { t: '\u0623\u062e\u0631\u0649', ic: '\u2795', cls: 'tp', pick: '\u0623\u062e\u0631\u0649' },
+  { t: '\u062a\u0635\u0648\u064a\u0631', ic: '\u{1F5A8}', cls: 'tb', pick: '\u062a\u0635\u0648\u064a\u0631' }, { t: '\u0637\u0628\u0627\u0639\u0629', ic: '\u{1F4C4}', cls: 'tk', pick: '\u0637\u0628\u0627\u0639\u0629' },
+  { t: '\u062e\u062f\u0645\u0627\u062a \u062a\u0627\u0646\u064a\u0629', ic: '\u{1F4CB}', cls: 'tk', sub: ['\u0628\u0627\u0642\u0627\u062a \u0623\u0633\u0628\u0648\u0639\u064a\u0629', '\u0628\u0627\u0642\u0627\u062a \u0634\u0647\u0631\u064a\u0629', '\u0646\u062a \u0623\u0631\u0636\u064a', '\u062e\u0637 \u0623\u0631\u0636\u064a', '\u0641\u0643\u0629'] }];
+const CARD_DEFAULT = [7, 17, 22, 33, 35, 47, 50, 55, 68, 70, 80, 110], GEN_DEFAULT = [7, 17, 22, 25, 30, 33, 47, 50, 55, 68, 70, 80];
+let svGroup = null;
 let sv = null, svOp = '', chargeMenu = [], svCfg = [];
 const cfgOf = t => svCfg.find(c => c.type === t) || {};
 function svStore(k, v) { try { if (v === undefined) return localStorage.getItem('sv_' + k); localStorage.setItem('sv_' + k, v); } catch (e) {} return null; }
 const num = x => Number(x || 0), r2 = x => Math.round(x * 100) / 100;
+function fillAmt(list) { $('sAmt').replaceChildren(...[''].concat(list).map(x => { const o = el('option', x === '' ? '\u0627\u062e\u062a\u0627\u0631 \u0627\u0644\u0645\u0628\u0644\u063a' : String(x)); o.value = String(x); return o; })); }
 function fillSel(s, list) { s.replaceChildren(...list.map(x => { const o = el('option', String(x)); o.value = String(x); return o; })); }
 function menuFor(co) { return chargeMenu.filter(m => m.co === co); }
-function svAmounts() { const m = menuFor(svOp).find(x => x.type === $('sType').value); fillSel($('sAmt'), m ? m.amounts : []); }
+function svTypes() { const t = menuFor(svOp).map(m => m.type); return t.length ? t : ['\u0634\u062d\u0646']; }
+function svAmounts() { const m = menuFor(svOp).find(x => x.type === $('sType').value); fillAmt(m ? m.amounts : GEN_DEFAULT); }
+function cardAmounts() { const m = chargeMenu.find(x => x.co === '\u0643\u0631\u0648\u062a'); return m && m.amounts.length ? m.amounts : CARD_DEFAULT; }
 $('sType').onchange = svAmounts;
 function svOpChips() {
   $('svOps').replaceChildren(...sv.ops.map(x => {
@@ -685,8 +854,7 @@ function svOpChips() {
     b.onclick = () => {
       svOp = svOp === x ? '' : x;
       if (sv.kind === 'topup') {
-        if (svOp && !menuFor(svOp).length) say('\u0642\u0627\u064a\u0645\u0629 \u0627\u0644\u0634\u062d\u0646 \u0644\u0633\u0647 \u0645\u0627 \u0627\u062a\u062d\u0645\u0644\u062a\u0634\u060c \u0627\u062a\u0623\u0643\u062f \u0645\u0646 \u0627\u0644\u0646\u062a \u0648\u062c\u0631\u0628 \u062a\u0627\u0646\u064a');
-        fillSel($('sType'), menuFor(svOp).map(m => m.type)); svAmounts();
+        fillSel($('sType'), svTypes()); svAmounts();
       }
       svOpChips(); svView();
     };
@@ -699,29 +867,45 @@ function svTotal() {
   $('sTotal').textContent = t ? '\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a: ' + r2(t) + ' \u062c' : '';
 }
 ['sQty', 'sPrice'].forEach(i => $(i).oninput = svTotal);
+function svShow(s) { $('svHome').hidden = s !== 'home'; $('svSubBox').hidden = s !== 'sub'; $('svForm').hidden = s !== 'form'; window.scrollTo(0, 0); }
+function tileBtn(label, ic, cls, fn) { const b = el('button', undefined, 'tile ' + cls); b.type = 'button'; b.append(el('i', ic), document.createTextNode(label)); b.onclick = fn; return b; }
 function svGrid() {
-  $('svGrid').replaceChildren(...SV.map(c => { const b = el('button', c.t, sv === c ? 'sel' : ''); b.onclick = () => svSelect(c); return b; }));
+  $('svGrid').replaceChildren(...SVT.map(g => tileBtn(g.t, g.ic, g.cls, () => { if (g.sub) svOpenGroup(g); else { svGroup = null; svSelect(SVD[g.pick]); } })));
 }
-function svReset() { sv = null; svOp = ''; $('svForm').hidden = true; svGrid(); }
+function svOpenGroup(g) {
+  svGroup = g; sv = null; svOp = '';
+  $('svSubTitle').textContent = g.t;
+  $('svSub').replaceChildren(...g.sub.map(n => tileBtn(n, '', g.cls, () => svSelect(SVD[n]))));
+  svShow('sub');
+}
+function svReset() { sv = null; svOp = ''; svGroup = null; svShow('home'); svGrid(); }
+$('svBack').onclick = () => { if (svGroup) svOpenGroup(svGroup); else svReset(); };
+$('svBack0').onclick = svReset;
 function svView() {
-  const k = sv.kind, top = k === 'topup', w = k === 'wallet', picked = !top || !!svOp;
-  const vis = { fOps: !!sv.ops, fType: top && !!svOp, fPhone: top && !!svOp, fAmt: top && !!svOp, fQty: k === 'qty',
-    fPrice: picked, fCost: !top && picked && (role === 'owner' || w), fNote: !w, fTime: !w, fPay: !w && $('sTime').value !== 'after', fCust: !w };
+  const k = sv.kind, top = k === 'topup', card = k === 'card', w = k === 'wallet', picked = !(top || card) || !!svOp;
+  const vis = { fOps: !!sv.ops, fType: top && !!svOp && $('sType').options.length > 1, fPhone: top && !!svOp, fAmt: (top || card) && !!svOp, fQty: k === 'qty',
+    fPrice: picked, fCost: !top && !card && picked && (role === 'owner' || w), fNote: !w && !top && !card, fTime: true, fPay: $('sTime').value !== 'after', fCust: true };
   Object.keys(vis).forEach(i => $(i).hidden = !vis[i]);
-  $('lbPrice').textContent = w ? '\u0627\u0644\u0645\u0628\u0644\u063a' : k === 'qty' ? '\u0633\u0639\u0631 \u0627\u0644\u0648\u0627\u062d\u062f\u0629' : top ? '\u0628\u0639\u062a \u0628\u0643\u0627\u0645\u061f' : '\u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u0644\u064a \u0627\u0644\u0639\u0645\u064a\u0644 \u0647\u064a\u062f\u0641\u0639\u0647';
+  $('payMore').hidden = w || !picked;
+  $('lbPrice').textContent = w ? '\u0627\u0644\u0645\u0628\u0644\u063a' : k === 'qty' ? '\u0633\u0639\u0631 \u0627\u0644\u0648\u0627\u062d\u062f\u0629' : top ? '\u0628\u0639\u062a \u0628\u0643\u0627\u0645\u061f' : card ? '\u0628\u0639\u062a\u0647\u0627 \u0628\u0643\u0627\u0645\u061f' : sv.t === '\u0623\u062e\u0631\u0649' ? '\u0627\u0644\u0645\u0628\u0644\u063a' : '\u0627\u0644\u0645\u0628\u0644\u063a / \u0627\u0644\u0633\u0639\u0631';
   $('lbCost').textContent = w ? '\u0627\u0644\u0639\u0645\u0648\u0644\u0629' : k === 'qty' ? '\u062a\u0643\u0644\u0641\u0629 \u0627\u0644\u0648\u0627\u062d\u062f\u0629 (\u0627\u062e\u062a\u064a\u0627\u0631\u064a)' : '\u0627\u0644\u062a\u0643\u0644\u0641\u0629 (\u0627\u062e\u062a\u064a\u0627\u0631\u064a - \u0644\u0648 \u0641\u0627\u0636\u064a \u0628\u064a\u0627\u062e\u062f \u0645\u0646 \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u062e\u062f\u0645\u0627\u062a)';
+  $('lbAmt').textContent = card ? '\u0627\u0644\u0643\u0627\u0631\u062a' : '\u0627\u0644\u0645\u0628\u0644\u063a (\u0632\u064a \u0627\u0644\u0645\u0627\u0643\u064a\u0646\u0629)';
+  $('lbNote').textContent = sv.t === '\u0623\u062e\u0631\u0649' ? '\u0627\u0633\u0645 \u0627\u0644\u062e\u062f\u0645\u0629' : '\u062a\u0641\u0627\u0635\u064a\u0644 (\u0627\u062e\u062a\u064a\u0627\u0631\u064a)';
 }
 function svSelect(c, keepOp) {
   const op = keepOp ? svOp : '';
   sv = c; svOp = op;
   ['sNote', 'sPrice', 'sCost', 'sQty', 'sPhone', 'sCust'].forEach(i => $(i).value = '');
-  $('svForm').hidden = false; $('svTitle').textContent = c.t;
+  $('sTime').value = 'before'; $('sPay').value = 'cash'; $('payMore').open = false;
+  svShow('form'); $('svTitle').textContent = c.t;
   if (c.ops) svOpChips();
-  if (c.kind === 'topup' && svOp) { fillSel($('sType'), menuFor(svOp).map(m => m.type)); svAmounts(); }
+  if (c.kind === 'topup' && svOp) { fillSel($('sType'), svTypes()); svAmounts(); }
+  if (c.kind === 'card') fillAmt(cardAmounts());
   if (c.kind === 'qty') { $('sQty').value = 1; $('sPrice').value = cfgOf(c.t).price || svStore(c.t) || ''; }
   else if (c.kind === 'plain' && cfgOf(c.t).price) $('sPrice').value = cfgOf(c.t).price;
-  svView(); svGrid(); svTotal();
+  svView(); svTotal();
 }
+$('sAmt').onchange = () => { if (sv && sv.kind === 'card') { $('sPrice').value = $('sAmt').value || ''; svTotal(); } };
 $('sTime').onchange = () => { if (sv) svView(); };
 $('servBtn').onclick = () => {
   if (!sv) { say('\u0627\u062e\u062a\u0627\u0631 \u0627\u0644\u062e\u062f\u0645\u0629 \u0627\u0644\u0623\u0648\u0644'); return; }
@@ -740,7 +924,14 @@ $('servBtn').onclick = () => {
     if (!(num(price) > 0)) { say('\u0627\u0643\u062a\u0628 \u0628\u0639\u062a \u0628\u0643\u0627\u0645'); return; }
     cost = a; note.push(svOp, $('sType').value, '\u0645\u0628\u0644\u063a ' + a);
     if ($('sPhone').value.trim()) note.push($('sPhone').value.trim());
+  } else if (sv.kind === 'card') {
+    if (!svOp) { say('\u0627\u062e\u062a\u0627\u0631 \u0627\u0644\u0634\u0631\u0643\u0629'); return; }
+    const a = num($('sAmt').value);
+    if (!(a > 0)) { say('\u0627\u062e\u062a\u0627\u0631 \u0627\u0644\u0643\u0627\u0631\u062a'); return; }
+    if (!(num(price) > 0)) { say('\u0627\u0643\u062a\u0628 \u0628\u0639\u062a\u0647\u0627 \u0628\u0643\u0627\u0645'); return; }
+    note.push(svOp, '\u0643\u0627\u0631\u062a ' + a);
   } else if (svOp) note.push(svOp);
+  if (sv.t === '\u0623\u062e\u0631\u0649' && !$('sNote').value.trim()) { say('\u0627\u0643\u062a\u0628 \u0627\u0633\u0645 \u0627\u0644\u062e\u062f\u0645\u0629'); return; }
   if (sv.kind === 'qty') {
     const q = num($('sQty').value);
     if (!(q > 0)) { say('\u0627\u0643\u062a\u0628 \u0627\u0644\u0639\u062f\u062f'); return; }
@@ -749,7 +940,7 @@ $('servBtn').onclick = () => {
   }
   if ($('sNote').value.trim()) note.push($('sNote').value.trim());
   send('service2', [sv.t, price, cost, $('sCust').value, $('sPay').value, $('sTime').value, note.join(' - ')], r => {
-    svSelect(sv, sv.kind === 'topup');
+    svSelect(sv, sv.kind === 'topup' || sv.kind === 'card');
     say('\u0627\u062a\u0633\u062c\u0644\u062a \u0627\u0644\u062e\u062f\u0645\u0629: ' + r.total + ' \u062c (' + r.pay + ')');
     if (r.pay === '\u0622\u062c\u0644') call('debts', [pass], drawDebts);
   }, $('servBtn'));
@@ -916,6 +1107,289 @@ function loadReport(quiet) {
 }
 // \u0635\u0641\u062d\u0629 \u0627\u0644\u0645\u062a\u0627\u0628\u0639\u0629 \u0628\u062a\u062a\u062d\u062f\u062b \u0644\u0648\u062d\u062f\u0647\u0627 \u0643\u0644 \u062f\u0642\u064a\u0642\u0629
 setInterval(() => { if (role === 'owner' && tab === 'repTab' && !document.hidden) loadReport(true); }, 60000);
+
+// ===== \u0622\u0644\u0629 \u062d\u0627\u0633\u0628\u0629 =====
+(function () {
+  let cur = '0', acc = null, op = null, fresh = true;
+  const D = () => $('calcDisp'), S = () => $('calcSub');
+  const fmt = n => String(parseFloat(Number(n).toFixed(10)));
+  const apply = (a, o, b) => o === '+' ? a + b : o === '-' ? a - b : o === '*' ? a * b : o === '/' ? (b === 0 ? NaN : a / b) : b;
+  function show() { D().textContent = cur; S().textContent = op ? fmt(acc) + ' ' + ({ '+': '+', '-': '\u2212', '*': '\u00d7', '/': '\u00f7' })[op] : ''; }
+  function press(k) {
+    if (/^[0-9]$/.test(k)) { cur = fresh || cur === '0' ? k : (cur.length < 14 ? cur + k : cur); fresh = false; }
+    else if (k === '.') { if (fresh) { cur = '0.'; fresh = false; } else if (!cur.includes('.')) cur += '.'; }
+    else if (['+', '-', '*', '/'].includes(k)) {
+      if (op && !fresh) { acc = apply(acc, op, Number(cur)); cur = isFinite(acc) ? fmt(acc) : '\u062e\u0637\u0623'; } else acc = Number(cur);
+      op = k; fresh = true;
+    } else if (k === '=' || k === 'Enter') { if (op) { const r = apply(acc, op, Number(cur)); cur = isFinite(r) ? fmt(r) : '\u062e\u0637\u0623'; op = null; acc = null; fresh = true; } }
+    else if (k === '%') { cur = fmt(op === '+' || op === '-' ? acc * Number(cur) / 100 : Number(cur) / 100); fresh = true; }
+    else if (k === 'C' || k === 'Escape') { cur = '0'; acc = null; op = null; fresh = true; }
+    else if (k === 'B' || k === 'Backspace') { if (!fresh) { cur = cur.length > 1 ? cur.slice(0, -1) : '0'; } }
+    if (cur === '\u062e\u0637\u0623') { acc = null; op = null; fresh = true; }
+    show();
+  }
+  const keys = [['C', 'cl', 'C'], ['%', '', '%'], ['\u232b', '', 'B'], ['\u00f7', 'op', '/'], ['7', '', '7'], ['8', '', '8'], ['9', '', '9'], ['\u00d7', 'op', '*'], ['4', '', '4'], ['5', '', '5'], ['6', '', '6'], ['\u2212', 'op', '-'], ['1', '', '1'], ['2', '', '2'], ['3', '', '3'], ['+', 'op', '+'], ['0', '', '0'], ['.', '', '.'], ['=', 'eq', '='], ['', '', '']];
+  keys.slice(0, 19).forEach(k => { const b = el('button', k[0], k[1]); b.type = 'button'; b.onclick = () => press(k[2]); if (k[2] === '=') b.style.gridColumn = 'span 2'; $('calcPad').append(b); });
+  document.addEventListener('keydown', e => {
+    if (tab !== 'calcTab') return;
+    const k = e.key; if (/^[0-9.+\-*\/%=]$/.test(k) || ['Enter', 'Escape', 'Backspace'].includes(k)) { e.preventDefault(); press(k); }
+  });
+  show();
+})();
+
+// ===== \u0627\u0644\u062d\u0636\u0648\u0631 \u0648\u0627\u0644\u0645\u0631\u062a\u0628\u0627\u062a (\u0644\u0644\u0645\u0627\u0644\u0643) =====
+let aInfo = [], aRep = null;
+const pad2 = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+const mins = m => { m = Math.round(m); return Math.floor(m / 60) + ' \u0633 ' + (m % 60) + ' \u062f'; };
+const OFFN = { 0: '\u0645\u0641\u064a\u0634', 1: '\u0627\u0644\u0627\u062b\u0646\u064a\u0646', 2: '\u0627\u0644\u062b\u0644\u0627\u062b\u0627\u0621', 3: '\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621', 4: '\u0627\u0644\u062e\u0645\u064a\u0633', 5: '\u0627\u0644\u062c\u0645\u0639\u0629', 6: '\u0627\u0644\u0633\u0628\u062a', 7: '\u0627\u0644\u0623\u062d\u062f' };
+function attOpen() {
+  const t = new Date(); if (!$('aFromD').value) { $('aFromD').value = ymd(new Date(t.getFullYear(), t.getMonth(), 1)); $('aToD').value = ymd(t); }
+  call('workerInfo', [pass], list => {
+    aInfo = list; const cur = $('aWk').value;
+    $('aWk').replaceChildren(...list.map(w => { const o = el('option', w.name); o.value = w.name; return o; }));
+    if (cur && list.some(w => w.name === cur)) $('aWk').value = cur;
+    fillWk(); aRep = null; $('aRes').replaceChildren(); $('aAdjBox').hidden = true;
+    if (!list.length) $('aRes').textContent = '\u0636\u064a\u0641 \u0639\u0627\u0645\u0644 \u0627\u0644\u0623\u0648\u0644 \u0645\u0646 \u0634\u0627\u0634\u0629 \u0627\u0644\u0639\u0645\u0627\u0644';
+  });
+}
+function curWk() { return aInfo.find(w => w.name === $('aWk').value); }
+function fillWk() {
+  const w = curWk(); if (!w) return;
+  $('aSal').value = w.salary || ''; $('aFrom').value = w.from; $('aTo').value = w.to; $('aOff').value = String(w.off); $('aGrace').value = w.grace; $('aOt').value = w.ot;
+  $('aCode').textContent = '\u0643\u0648\u062f \u0627\u0644\u0643\u0627\u0631\u062a: ' + w.code;
+}
+$('aWk').onchange = () => { fillWk(); aRep = null; $('aRes').replaceChildren(); $('aAdjBox').hidden = true; };
+$('aSave').onclick = () => {
+  const w = curWk(); if (!w) return;
+  call('saveWorkerSet', [pass, w.name, $('aSal').value || 0, $('aFrom').value, $('aTo').value, $('aOff').value, $('aGrace').value || 0, $('aOt').value], () => { say('\u0627\u062a\u062d\u0641\u0638'); attOpen(); }, $('aSave'));
+};
+$('aCard').onclick = () => { const w = curWk(); if (w) printLabels([{ name: '\u0643\u0627\u0631\u062a \u062d\u0636\u0648\u0631: ' + w.name, code: w.code, sell: 0 }], 1); };
+$('aShow').onclick = () => attShow();
+function attShow() {
+  const w = curWk(); if (!w) return;
+  call('attReport', [pass, w.name, $('aFromD').value, $('aToD').value], r => { aRep = r; drawAtt(r); }, $('aShow'));
+}
+function drawAtt(r) {
+  const t = r.t, box = $('aRes'); box.replaceChildren();
+  const tbl = el('table', undefined, 'sumTbl');
+  const line = (a, b, cls) => { const tr = el('tr', undefined, cls); tr.append(el('td', a), el('td', b)); tbl.append(tr); };
+  line('\u0627\u0644\u0645\u0631\u062a\u0628 \u0627\u0644\u0634\u0647\u0631\u064a', r.set.salary + ' \u062c'); line('\u0623\u064a\u0627\u0645 \u0627\u0644\u0641\u062a\u0631\u0629', t.days + ' \u064a\u0648\u0645 (\u0625\u062c\u0627\u0632\u0629 ' + r.offDays + ')');
+  line('\u062d\u0636\u0631', t.present + ' \u064a\u0648\u0645'); line('\u063a\u0627\u0628', t.absent + ' \u064a\u0648\u0645' + (r.absent.length ? ' (' + r.absent.join(' \u060c ') + ')' : ''));
+  line('\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0634\u063a\u0644', mins(t.worked)); line('\u0627\u0644\u062a\u0623\u062e\u064a\u0631', mins(t.late)); line('\u0627\u0644\u062e\u0631\u0648\u062c \u0628\u062f\u0631\u064a', mins(t.early)); line('\u0627\u0644\u0633\u0627\u0639\u0627\u062a \u0627\u0644\u0632\u064a\u0627\u062f\u0629', mins(t.over) + (r.set.ot === 'yes' ? '' : ' (\u0645\u0634 \u0645\u062d\u0633\u0648\u0628\u0629)'));
+  line('\u0627\u0644\u0645\u0631\u062a\u0628 \u0639\u0646 \u0627\u0644\u0641\u062a\u0631\u0629', t.base + ' \u062c');
+  if (t.absentCut) line('\u062e\u0635\u0645 \u0627\u0644\u063a\u064a\u0627\u0628', '-' + t.absentCut);
+  if (t.lateCut) line('\u062e\u0635\u0645 \u0627\u0644\u062a\u0623\u062e\u064a\u0631', '-' + t.lateCut);
+  if (t.earlyCut) line('\u062e\u0635\u0645 \u0627\u0644\u062e\u0631\u0648\u062c \u0628\u062f\u0631\u064a', '-' + t.earlyCut);
+  if (t.otPay) line('\u0627\u0644\u0625\u0636\u0627\u0641\u064a', '+' + t.otPay);
+  if (t.bonus) line('\u0645\u0643\u0627\u0641\u0622\u062a', '+' + t.bonus);
+  if (t.adv) line('\u0633\u0644\u0641', '-' + t.adv);
+  if (t.ded) line('\u062e\u0635\u0648\u0645\u0627\u062a', '-' + t.ded);
+  line('\u0627\u0644\u0635\u0627\u0641\u064a', r.net + ' \u062c', 'net');
+  box.append(tbl);
+  const wrap = el('div');
+  r.days.forEach(d => {
+    const row = el('div', undefined, 'attRow' + (d.off ? ' offd' : ''));
+    let txt = d.day + (d.off ? ' - \u0625\u062c\u0627\u0632\u0629' : '');
+    if (!d.rows.length) txt += d.off ? '' : (d.pending ? ' - \u0644\u0633\u0647' : ' - \u063a\u064a\u0627\u0628');
+    row.append(el('span', txt));
+    d.rows.forEach(p => {
+      const s = el('div'); s.append(el('span', '\u062f\u062e\u0648\u0644 ' + p.in + ' - \u062e\u0631\u0648\u062c ' + (p.out || '\u061f') + '  '));
+      const e = el('button', '\u062a\u0639\u062f\u064a\u0644'); e.onclick = () => {
+        const i2 = prompt('\u0648\u0642\u062a \u0627\u0644\u062f\u062e\u0648\u0644 (\u0645\u062b\u0627\u0644 09:30)', p.in); if (i2 === null) return;
+        const o2 = prompt('\u0648\u0642\u062a \u0627\u0644\u062e\u0631\u0648\u062c (\u0633\u064a\u0628\u0647 \u0641\u0627\u0636\u064a \u0644\u0648 \u0644\u0633\u0647)', p.out); if (o2 === null) return;
+        call('editPunch', [pass, p.row, i2, o2], attShow, e);
+      };
+      const x = el('button', '\u0645\u0633\u062d', 'danger'); x.onclick = () => { if (confirm('\u0645\u0633\u062d \u0627\u0644\u062a\u0633\u062c\u064a\u0644 \u062f\u0647\u061f')) call('delPunch', [pass, p.row], attShow, x); };
+      s.append(e, x); row.append(s);
+    });
+    const meta = []; if (d.late) meta.push('\u062a\u0623\u062e\u064a\u0631 ' + d.late + ' \u062f'); if (d.early) meta.push('\u0628\u062f\u0631\u064a ' + d.early + ' \u062f'); if (d.over) meta.push('\u0632\u064a\u0627\u062f\u0629 ' + d.over + ' \u062f'); if (d.open) meta.push('\u0646\u0627\u0642\u0635 \u062e\u0631\u0648\u062c - \u0627\u062a\u062d\u0633\u0628 \u0644\u0622\u062e\u0631 \u0627\u0644\u0648\u0631\u062f\u064a\u0629');
+    if (meta.length) row.append(el('div', meta.join(' - '), 'bad'));
+    if (!d.rows.length && !d.off) {
+      const a = el('button', '\u0633\u062c\u0651\u0644 \u062d\u0636\u0648\u0631'); a.onclick = () => {
+        const i2 = prompt('\u0648\u0642\u062a \u0627\u0644\u062f\u062e\u0648\u0644 (\u0645\u062b\u0627\u0644 09:00)', r.set.from); if (!i2) return;
+        const o2 = prompt('\u0648\u0642\u062a \u0627\u0644\u062e\u0631\u0648\u062c (\u0645\u062b\u0627\u0644 21:00)', r.set.to); if (o2 === null) return;
+        call('addPunch', [pass, r.name, d.day, i2, o2], attShow, a);
+      };
+      row.append(a);
+    }
+    wrap.append(row);
+  });
+  box.append(wrap);
+  if (r.adj.length) {
+    box.append(el('h3', '\u0627\u0644\u0633\u0644\u0641 \u0648\u0627\u0644\u062e\u0635\u0648\u0645\u0627\u062a'));
+    r.adj.forEach(a => { const row = el('div', undefined, 'row'), x = el('button', '\u0645\u0633\u062d', 'danger'); x.onclick = () => { if (confirm('\u0645\u0633\u062d\u061f')) call('delAdj', [pass, a.row], attShow, x); }; row.append(el('span', a.day + ' - ' + a.type + ' ' + a.amount + (a.note ? ' (' + a.note + ')' : '')), x); box.append(row); });
+  }
+  $('aAdjBox').hidden = false;
+}
+$('aAdd').onclick = () => {
+  const w = curWk(); if (!w) return;
+  call('addAdj', [pass, w.name, $('aType').value, $('aAmt').value, $('aNote').value, 'adj' + Date.now() + Math.random()], () => { $('aAmt').value = $('aNote').value = ''; say('\u0627\u062a\u0636\u0627\u0641'); attShow(); }, $('aAdd'));
+};
+$('aSlip').onclick = () => {
+  if (!aRep) return; const r = aRep, t = r.t, s = $('slip'); s.replaceChildren();
+  s.append(el('h3', shop), el('h3', '\u0648\u0635\u0644 \u0642\u0628\u0636 \u0645\u0631\u062a\u0628'));
+  const L = (a, b) => { const d = el('div', undefined, 'sl'); d.append(el('span', a), el('span', b)); s.append(d); };
+  L('\u0627\u0644\u0639\u0627\u0645\u0644', r.name); L('\u0627\u0644\u0641\u062a\u0631\u0629', r.from + ' \u2192 ' + r.to); L('\u0627\u0644\u0645\u0631\u062a\u0628 \u0639\u0646 \u0627\u0644\u0641\u062a\u0631\u0629', t.base + ' \u062c');
+  if (t.absentCut) L('\u063a\u064a\u0627\u0628 (' + t.absent + ' \u064a\u0648\u0645)', '-' + t.absentCut);
+  if (t.lateCut) L('\u062a\u0623\u062e\u064a\u0631 (' + mins(t.late) + ')', '-' + t.lateCut);
+  if (t.earlyCut) L('\u062e\u0631\u0648\u062c \u0628\u062f\u0631\u064a (' + mins(t.early) + ')', '-' + t.earlyCut);
+  if (t.otPay) L('\u0625\u0636\u0627\u0641\u064a (' + mins(t.over) + ')', '+' + t.otPay);
+  if (t.bonus) L('\u0645\u0643\u0627\u0641\u0623\u0629', '+' + t.bonus);
+  if (t.adv) L('\u0633\u0644\u0641', '-' + t.adv);
+  if (t.ded) L('\u062e\u0635\u0645', '-' + t.ded);
+  const n = el('div', undefined, 'sl'); n.style.fontWeight = 'bold'; n.style.fontSize = '16px'; n.append(el('span', '\u0627\u0644\u0635\u0627\u0641\u064a'), el('span', r.net + ' \u062c')); s.append(n);
+  s.append(el('div', '\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0637\u0628\u0627\u0639\u0629: ' + ymd(new Date())), el('div', '\u062a\u0648\u0642\u064a\u0639 \u0627\u0644\u0639\u0627\u0645\u0644', 'sig'));
+  document.body.classList.add('pslip');
+  const done = () => { document.body.classList.remove('pslip'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done); setTimeout(() => window.print(), 100);
+};
+$('aPay').onclick = () => {
+  if (!aRep) return;
+  if (!confirm('\u062a\u0633\u062c\u064a\u0644 \u0625\u0646 ' + aRep.name + ' \u0642\u0628\u0636 ' + aRep.net + ' \u062c' + ($('aDrawer').checked ? ' \u0645\u0646 \u0627\u0644\u062f\u0631\u062c\u061f' : '\u061f'))) return;
+  call('payWorker', [pass, aRep.name, aRep.from, aRep.to, aRep.net, $('aDrawer').checked, 'pay' + Date.now() + Math.random()], () => say('\u0627\u062a\u0633\u062c\u0644 \u0627\u0644\u0642\u0628\u0636'), $('aPay'));
+};
+
+// ===== \u0643\u0627\u0645\u064a\u0631\u0627 \u0627\u0644\u062f\u0631\u062c =====
+let camStream = null, camTimer = null, camPrev = null, camLive = false, camBusy = false, camLastPush = 0, camLastBeat = 0, camLastMotion = 0, camFails = 0, camWake = null;
+let watchTimer = null, watchEnd = 0;
+function camSt(t) { $('camSt').textContent = t; }
+function camShot(w, h, q) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage($('camVid'), 0, 0, w, h);
+  return c.toDataURL('image/jpeg', q).split(',')[1];
+}
+const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] };
+function iceDone(pc) {
+  return new Promise(res => {
+    if (pc.iceGatheringState === 'complete') return res();
+    const t = setTimeout(res, 3500);
+    pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res(); } });
+  });
+}
+let cpc = null;
+function camQ() { try { return JSON.parse(localStorage.getItem('camQ') || '[]'); } catch (e) { return []; } }
+function camQSave(q) { try { localStorage.setItem('camQ', JSON.stringify(q.slice(-40))); } catch (e) {} $('camQn').textContent = q.length ? q.length + ' \u062d\u0631\u0643\u0629 \u0645\u0633\u062a\u0646\u064a\u0629 \u062a\u062a\u0628\u0639\u062a \u0644\u0645\u0627 \u0627\u0644\u0646\u062a \u064a\u0631\u062c\u0639' : ''; }
+async function camAnswer(sdp) {
+  try {
+    if (cpc) { try { cpc.close(); } catch (e) {} cpc = null; }
+    const pc = new RTCPeerConnection(ICE); cpc = pc;
+    camStream.getTracks().forEach(t => pc.addTrack(t, camStream));
+    pc.onconnectionstatechange = () => { if (['failed', 'closed', 'disconnected'].includes(pc.connectionState)) { try { pc.close(); } catch (e) {} if (cpc === pc) cpc = null; } };
+    await pc.setRemoteDescription({ type: 'offer', sdp });
+    const ans = await pc.createAnswer(); await pc.setLocalDescription(ans); await iceDone(pc);
+    google.script.run.withSuccessHandler(() => {}).withFailureHandler(() => {}).camSigPut(pass, 'answer', pc.localDescription.sdp);
+  } catch (e) { camSt('\u0645\u0642\u062f\u0631\u062a\u0634 \u0623\u0628\u062f\u0623 \u0627\u0644\u0628\u062b \u0627\u0644\u0645\u0628\u0627\u0634\u0631'); }
+}
+function camSend(motion) {
+  if (camBusy) return; camBusy = true; camLastPush = camLastBeat = Date.now();
+  let frame = '', thumb = '';
+  if ((motion || camLive) && !(cpc && cpc.connectionState === 'connected')) { frame = camShot(480, 360, 0.5); if (frame.length > 85000) frame = camShot(320, 240, 0.4); }
+  if (motion) thumb = camShot(160, 120, 0.4);
+  const ts = Date.now();
+  google.script.run.withSuccessHandler(r => {
+    camBusy = false; camFails = 0; camLive = !!(r && r.live);
+    if (/\u0645\u0641\u064a\u0634 \u0646\u062a/.test($('camSt').textContent)) camSt('\u0627\u0644\u0643\u0627\u0645\u064a\u0631\u0627 \u0634\u063a\u0627\u0644\u0629 - \u0627\u0644\u0646\u062a \u0631\u062c\u0639');
+    if (r && r.offer && camStream) camAnswer(r.offer);
+    const q = camQ();
+    if (q.length) {
+      const it = q.shift(); camQSave(q); camBusy = true;
+      google.script.run.withSuccessHandler(() => { camBusy = false; }).withFailureHandler(() => { camBusy = false; q.unshift(it); camQSave(q); }).camPush(pass, '', true, it.thumb, it.ts);
+    }
+  }).withFailureHandler(e => {
+    camBusy = false;
+    if (motion && thumb) { const q = camQ(); q.push({ thumb, ts }); camQSave(q); }
+    if (e && /\u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062f|\u0644\u0644\u0645\u0627\u0644\u0643/.test(e.message || '')) { stopCam(); camSt('\u0627\u062a\u0648\u0642\u0641\u062a: \u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062f \u0627\u062a\u063a\u064a\u0631'); }
+    else camSt('\u0645\u0641\u064a\u0634 \u0646\u062a - \u0627\u0644\u062d\u0631\u0643\u0629 \u0628\u062a\u062a\u0633\u062c\u0644 \u0639\u0644\u0649 \u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646 \u0648\u0647\u062a\u062a\u0628\u0639\u062a \u0644\u0645\u0627 \u0627\u0644\u0646\u062a \u064a\u0631\u062c\u0639');
+  }).camPush(pass, frame, motion, thumb);
+}
+function camTick() {
+  const v = $('camVid'); if (!camStream || !v.videoWidth) return;
+  const c = document.createElement('canvas'); c.width = 64; c.height = 48; const x = c.getContext('2d'); x.drawImage(v, 0, 0, 64, 48);
+  const d = x.getImageData(0, 0, 64, 48).data, g = new Uint8Array(64 * 48);
+  for (let i = 0; i < g.length; i++) g[i] = (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 3;
+  let moved = 0; if (camPrev) { for (let i = 0; i < g.length; i++) if (Math.abs(g[i] - camPrev[i]) > 28) moved++; }
+  const hit = camPrev && moved / g.length > Number($('camSens').value); camPrev = g;
+  const now = Date.now();
+  if (hit && now - camLastMotion > 5000) { camLastMotion = now; camSt('\u062d\u0631\u0643\u0629 ' + new Date().toLocaleTimeString('ar-EG')); camSend(true); }
+  else if (camLive && now - camLastPush > 2500) camSend(false);
+  else if (now - camLastBeat > 5000) camSend(false);
+}
+$('camOn').onclick = async () => {
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+    const v = $('camVid'); v.srcObject = camStream; v.hidden = false; await v.play();
+    try { camWake = await navigator.wakeLock.request('screen'); } catch (e) {}
+    camPrev = null; camLive = false; camFails = 0; camTimer = setInterval(camTick, 700);
+    $('camOn').hidden = true; $('camOff').hidden = false; camSt('\u0627\u0644\u0643\u0627\u0645\u064a\u0631\u0627 \u0634\u063a\u0627\u0644\u0629 - \u0633\u064a\u0628 \u0627\u0644\u0634\u0627\u0634\u0629 \u0645\u0641\u062a\u0648\u062d\u0629 \u0648\u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u062d\u0646');
+  } catch (e) { camSt('\u0645\u0642\u062f\u0631\u062a\u0634 \u0623\u0641\u062a\u062d \u0627\u0644\u0643\u0627\u0645\u064a\u0631\u0627: \u0627\u0633\u0645\u062d \u0644\u0644\u0628\u0631\u0646\u0627\u0645\u062c \u0628\u0627\u0644\u0643\u0627\u0645\u064a\u0631\u0627 \u0645\u0646 \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0645\u062a\u0635\u0641\u062d'); }
+};
+function stopCam() {
+  clearInterval(camTimer); camTimer = null;
+  if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = null;
+  try { if (camWake) camWake.release(); } catch (e) {} camWake = null;
+  if (cpc) { try { cpc.close(); } catch (e) {} cpc = null; }
+  $('camVid').hidden = true; $('camOn').hidden = false; $('camOff').hidden = true;
+}
+$('camOff').onclick = () => { stopCam(); camSt('\u0627\u0644\u0643\u0627\u0645\u064a\u0631\u0627 \u0627\u062a\u0648\u0642\u0641\u062a'); };
+let vpc = null, sigTimer = null, snapNote = '';
+function stopLive() {
+  clearInterval(sigTimer); sigTimer = null;
+  if (vpc) { try { vpc.close(); } catch (e) {} vpc = null; }
+  const v = $('camLive'); v.srcObject = null; v.hidden = true;
+}
+function stopWatch() { snapNote = ''; stopLive(); clearInterval(watchTimer); watchTimer = null; $('camWatch').textContent = '\u0645\u0634\u0627\u0647\u062f\u0629 \u0645\u0628\u0627\u0634\u0631\u0629'; }
+function snapStart(msg) {
+  stopLive(); snapNote = msg || ''; if (msg) $('camInfo').textContent = msg;
+  watchEnd = Date.now() + 180000; $('camWatch').textContent = '\u0625\u064a\u0642\u0627\u0641 \u0627\u0644\u0645\u0634\u0627\u0647\u062f\u0629'; watchTick(); clearInterval(watchTimer); watchTimer = setInterval(watchTick, 2500);
+}
+function watchTick() {
+  if (Date.now() > watchEnd) { stopWatch(); $('camInfo').textContent = '\u0627\u062a\u0648\u0642\u0641\u062a \u0627\u0644\u0645\u0634\u0627\u0647\u062f\u0629 \u0628\u0639\u062f 3 \u062f\u0642\u0627\u064a\u0642. \u0627\u0636\u063a\u0637 \u062a\u0627\u0646\u064a \u0644\u0648 \u0639\u0627\u064a\u0632 \u062a\u0643\u0645\u0644.'; return; }
+  google.script.run.withSuccessHandler(r => {
+    if (!r.camOn) { $('camInfo').textContent = '\u062a\u0644\u064a\u0641\u0648\u0646 \u0627\u0644\u0643\u0627\u0645\u064a\u0631\u0627 \u0645\u0634 \u0645\u062a\u0635\u0644 \u062f\u0644\u0648\u0642\u062a\u064a'; return; }
+    if (r.frame) { $('camImg').src = 'data:image/jpeg;base64,' + r.frame; $('camImg').hidden = false; }
+    $('camInfo').textContent = (snapNote ? snapNote + ' - ' : '') + (r.age < 0 ? '\u0645\u0633\u062a\u0646\u064a \u0623\u0648\u0644 \u0635\u0648\u0631\u0629...' : '\u0635\u0648\u0631 \u0645\u062a\u062a\u0627\u0628\u0639\u0629 - \u0639\u0645\u0631 \u0627\u0644\u0635\u0648\u0631\u0629 ' + r.age + ' \u062b\u0627\u0646\u064a\u0629');
+  }).withFailureHandler(e => { $('camInfo').textContent = '\u0645\u0641\u064a\u0634 \u0627\u062a\u0635\u0627\u0644'; }).camView(pass);
+}
+async function liveStart() {
+  stopWatch(); $('camImg').hidden = true; $('camWatch').textContent = '\u0625\u064a\u0642\u0627\u0641 \u0627\u0644\u0645\u0634\u0627\u0647\u062f\u0629'; $('camInfo').textContent = '\u0628\u064a\u062a\u0635\u0644 \u0628\u062a\u0644\u064a\u0641\u0648\u0646 \u0627\u0644\u0643\u0627\u0645\u064a\u0631\u0627... (5 \u0644\u0640 15 \u062b\u0627\u0646\u064a\u0629)';
+  try {
+    const pc = new RTCPeerConnection(ICE); vpc = pc;
+    pc.addTransceiver('video', { direction: 'recvonly' });
+    pc.ontrack = e => { const v = $('camLive'); v.srcObject = e.streams[0]; v.hidden = false; v.play().catch(() => {}); };
+    pc.onconnectionstatechange = () => {
+      if (vpc !== pc) return;
+      if (pc.connectionState === 'connected') { clearInterval(sigTimer); sigTimer = null; $('camInfo').textContent = '\ud83d\udd34 \u0645\u0628\u0627\u0634\u0631'; }
+      else if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') snapStart('\u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u0627\u0644\u0645\u0628\u0627\u0634\u0631 \u0627\u0646\u0642\u0637\u0639\u060c \u0628\u0639\u0631\u0636 \u0635\u0648\u0631 \u0645\u062a\u062a\u0627\u0628\u0639\u0629');
+    };
+    await pc.setLocalDescription(await pc.createOffer()); await iceDone(pc);
+    const t0 = Date.now(); let got = false;
+    google.script.run.withSuccessHandler(() => {}).withFailureHandler(() => {}).camSigPut(pass, 'offer', pc.localDescription.sdp);
+    sigTimer = setInterval(() => {
+      if (vpc !== pc) return;
+      if (Date.now() - t0 > 30000) { snapStart('\u0645\u0642\u062f\u0631\u062a\u0634 \u0623\u0648\u0635\u0644 \u0645\u0628\u0627\u0634\u0631 (\u0627\u0644\u0646\u062a \u0623\u0648 \u0627\u0644\u0634\u0628\u0643\u0629 \u0645\u0634 \u0628\u062a\u0633\u0645\u062d)\u060c \u0628\u0639\u0631\u0636 \u0635\u0648\u0631 \u0645\u062a\u062a\u0627\u0628\u0639\u0629'); return; }
+      if (got) return;
+      google.script.run.withSuccessHandler(a => {
+        if (a && !got && vpc === pc) { got = true; pc.setRemoteDescription({ type: 'answer', sdp: a }).catch(() => snapStart('\u0641\u0634\u0644 \u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0627\u0644\u0645\u0628\u0627\u0634\u0631\u060c \u0628\u0639\u0631\u0636 \u0635\u0648\u0631 \u0645\u062a\u062a\u0627\u0628\u0639\u0629')); }
+      }).withFailureHandler(() => {}).camSigGet(pass, 'answer');
+    }, 1500);
+  } catch (e) { snapStart('\u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u0627\u0644\u0645\u0628\u0627\u0634\u0631 \u0645\u0634 \u0645\u062f\u0639\u0648\u0645 \u0647\u0646\u0627\u060c \u0628\u0639\u0631\u0636 \u0635\u0648\u0631 \u0645\u062a\u062a\u0627\u0628\u0639\u0629'); }
+}
+$('camWatch').onclick = () => {
+  if (watchTimer || vpc) { stopWatch(); $('camInfo').textContent = ''; return; }
+  liveStart();
+};
+function camOpen() {
+  camQSave(camQ());
+  call('camEvents', [pass], list => {
+    const box = $('camEv'); box.replaceChildren();
+    if (!list.length) { box.textContent = '\u0645\u0641\u064a\u0634 \u062d\u0631\u0643\u0629 \u0645\u062a\u0633\u062c\u0644\u0629 \u0644\u0633\u0647'; return; }
+    list.forEach(e => {
+      const row = el('div', undefined, 'evRow'), im = el('img'); im.src = 'data:image/jpeg;base64,' + e.thumb;
+      const d = el('div'); d.append(el('div', e.t), el('div', e.op ? '\u0641\u064a\u0647 \u0639\u0645\u0644\u064a\u0629 \u0645\u0633\u062c\u0644\u0629 \u0648\u0642\u062a\u0647\u0627' : '\u062d\u0631\u0643\u0629 \u0645\u0646 \u063a\u064a\u0631 \u0639\u0645\u0644\u064a\u0629 \u0641\u064a \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062c', e.op ? 'okc' : 'bad'));
+      row.append(im, d); box.append(row);
+    });
+  });
+}
 </script>
 </body>
 </html>
